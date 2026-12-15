@@ -15,6 +15,14 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust.workspace = true
+laravel-rust-jmespath-core = { version = "0.1.0", path = "../laravel-rust-jmespath-core" }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [lints]
 workspace = true

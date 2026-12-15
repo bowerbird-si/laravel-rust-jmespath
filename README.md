@@ -19,10 +19,24 @@ laravel-rust-jmespath = { git = "https://github.com/bowerbird-si/laravel-rust-jm
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+//! Query JSON and reuse compiled JMESPath expressions.
 
-fn main() {
-    println!("laravel-rust-jmespath {}", laravel_rust_jmespath::version());
+use laravel_rust_jmespath::{Expression, JmesPathError, Limits, Runtime, search, serde_json::json};
+
+fn main() -> Result<(), JmesPathError> {
+    let data = json!({"people": [{"name": "first"}, {"name": "second"}]});
+    let query = "people[*].name";
+    let names = json!(["first", "second"]);
+
+    assert_eq!(search(query, &data)?, names);
+
+    let runtime = Runtime::with_limits(Limits::default().with_max_cache_entries(16));
+    assert_eq!(runtime.search(query, &data)?, names);
+    assert_eq!(runtime.cache_len(), 1);
+
+    let compiled = Expression::compile("people[0].name")?;
+    assert_eq!(compiled.search(&data)?, json!("first"));
+    Ok(())
 }
 ```
 
@@ -56,12 +70,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-jmespath/blob/main/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-jmespath` | none | — | — | 1.99 |
+| `laravel-rust-jmespath` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-jmespath-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-31 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+44 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

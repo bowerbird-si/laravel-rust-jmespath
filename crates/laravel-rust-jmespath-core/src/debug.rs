@@ -46,11 +46,19 @@ impl DebugRuntime {
 
     /// Captures the query, tokens, AST, input, result and elapsed time.
     pub fn inspect(&self, expression: &str, data: &Value) -> Result<DebugReport, JmesPathError> {
+        self.runtime.inspect(expression, data)
+    }
+}
+
+impl Runtime {
+    /// Inspects a query using this runtime's limits, cache and function registry.
+    /// PHP equivalent: `JmesPath\DebugRuntime::__invoke`. See [`DebugRuntime`] for an example.
+    pub fn inspect(&self, expression: &str, data: &Value) -> Result<DebugReport, JmesPathError> {
         let start = Instant::now();
-        let compiled = self.runtime.compile(expression)?;
-        let tokens = Lexer::with_limits(self.runtime.limits()).tokenize(expression)?;
-        let input = Datum::Json(data).to_json(&Budget::new(self.runtime.limits()))?;
-        let result = self.runtime.evaluate(&compiled, data)?;
+        let compiled = self.compile(expression)?;
+        let tokens = Lexer::with_limits(self.limits()).tokenize(expression)?;
+        let input = Datum::Json(data).to_json(&Budget::new(self.limits()))?;
+        let result = self.evaluate(&compiled, data)?;
         Ok(DebugReport {
             compiled,
             tokens,

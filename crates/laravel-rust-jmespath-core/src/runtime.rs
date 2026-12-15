@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::{Arc, RwLock};
 
 use serde_json::Value;
@@ -124,5 +125,14 @@ impl Runtime {
 
     pub(crate) fn evaluate(&self, expression: &Expression, data: &Value) -> Result<Value, JmesPathError> {
         self.interpreter.visit(expression.ast(), data)
+    }
+}
+
+impl fmt::Debug for Runtime {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Runtime")
+            .field("limits", &self.limits)
+            .field("cache_len", &self.cache_len())
+            .finish_non_exhaustive()
     }
 }
