@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-jmespath-conformance",
+    "description": "The PHP oracle for laravel-rust-jmespath's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "mtdowling/jmespath.php": "2.11.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
