@@ -6,8 +6,8 @@
 
 Rust port of [`mtdowling/jmespath.php`](https://github.com/jmespath/jmespath.php): JMESPath query parser and evaluator for JSON documents.
 
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
+It produces the same query results as the PHP package on Laravel for Rust, tested against 223 fixtures
+that PHP itself generates and the 892-case official `jmespath/jmespath.test` compliance suite.
 
 **Status:** in development, not released yet.
 
@@ -59,7 +59,10 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- **`runtime.compiler`:** Rust compiles expressions directly to a typed in-memory AST in native code and never generates or loads source files from disk (`CompilerRuntime`, `TreeCompiler`, `JP_PHP_COMPILE`, `Env::createRuntime()`, and `Env::cleanCompileDir()` are not ported). Reuse compiled queries with `Runtime`, `JmesPath`, or `Expression::compile`.
+- **`cli.jp`:** Ships as library crates for Rust and Laravel applications rather than a standalone `jp.php` CLI binary. Inspect tokens, ASTs, and evaluation timing programmatically via `DebugRuntime` or `JmesPath::debug`.
+- **`utils.empty_container_distinction`:** JSON distinguishes empty arrays (`[]`) from empty objects (`{}`), matching `serde_json::Value` and the official `jmespath/jmespath.test` compliance suite: `is_object([])` is `false`, `[] == {}` is `false`, and `values()` and `merge()` require JSON objects.
+- **Resource limits:** Compilation and evaluation enforce default `Limits` (expression size, token count, AST/evaluation depth, AST node count, evaluation steps, output nodes/bytes, and cache entries) to keep untrusted queries bounded.
 
 ## Installation and configuration
 
@@ -75,7 +78,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-jmespath/blob/main/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-44 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+50 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -93,7 +96,7 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [mtdowling/jmespath.php](https://github.com/jmespath/jmespath.php). Its licence notice is in [NOTICE](NOTICE).
+Based on [mtdowling/jmespath.php](https://github.com/jmespath/jmespath.php) and verified against the official [jmespath/jmespath.test](https://github.com/jmespath/jmespath.test) compliance suite. Their licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 
