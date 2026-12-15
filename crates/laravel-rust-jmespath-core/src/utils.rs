@@ -73,6 +73,9 @@ impl FiniteNumber {
         } else if let Some(value) = number.as_u64() {
             Ok(Self::U64(value))
         } else if let Some(value) = number.as_f64().filter(|value| value.is_finite()) {
+            if value == 0.0 && number_has_nonzero_significand(number) {
+                return Err(number_out_of_range());
+            }
             Ok(Self::F64(value))
         } else {
             Err(number_out_of_range())
@@ -116,7 +119,14 @@ impl FiniteNumber {
                 return Some(Number::from(value));
             }
         }
-        Number::from_f64(text.parse().ok()?)
+        let value: f64 = text.parse().ok()?;
+        if value == 0.0 {
+            if has_nonzero_significand(text) {
+                return None;
+            }
+            return Number::from_f64(0.0);
+        }
+        Number::from_f64(value)
     }
 
     pub(crate) fn integer(self) -> Option<i128> {
@@ -138,6 +148,55 @@ impl FiniteNumber {
 
 fn skip_digits(bytes: &[u8]) -> &[u8] {
     &bytes[bytes.iter().take_while(|byte| byte.is_ascii_digit()).count()..]
+}
+
+fn has_nonzero_significand(text: &str) -> bool {
+    for byte in text.bytes() {
+        match byte {
+            b'e' | b'E' => return false,
+            b'1'..=b'9' => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
+fn number_has_nonzero_significand(number: &Number) -> bool {
+    use std::fmt::Write as _;
+
+    struct SignificandScanner {
+        in_exponent: bool,
+        nonzero: bool,
+    }
+
+    impl std::fmt::Write for SignificandScanner {
+        fn write_str(&mut self, s: &str) -> std::fmt::Result {
+            if self.in_exponent || self.nonzero {
+                return Ok(());
+            }
+            for byte in s.bytes() {
+                match byte {
+                    b'e' | b'E' => {
+                        self.in_exponent = true;
+                        break;
+                    }
+                    b'1'..=b'9' => {
+                        self.nonzero = true;
+                        break;
+                    }
+                    _ => {}
+                }
+            }
+            Ok(())
+        }
+    }
+
+    let mut scanner = SignificandScanner {
+        in_exponent: false,
+        nonzero: false,
+    };
+    let _ = write!(scanner, "{number}");
+    scanner.nonzero
 }
 
 pub(crate) fn number_out_of_range() -> JmesPathError {

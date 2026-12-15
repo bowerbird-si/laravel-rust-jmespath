@@ -59,18 +59,18 @@ Every `diverged` row in [`parity.toml`](../parity.toml) is listed below:
    - `is_object(&json!([]))` is `false` and `[] == {}` is `false`.
    - Object projection `*` on `[]` returns `null`.
    - `keys()`, `values()`, and `merge()` require JSON objects and return `JmesPathError::InvalidType` for arrays (empty or non-empty).
-   - `serde_json::Map` iterates keys in sorted order rather than PHP insertion order (`keys`, `values`, `*`, `to_string`). Sort keys or values in queries (`sort(keys(obj))`) when order matters across runtimes.
+   - With default `serde_json` features (unless a downstream dependency enables `serde_json/preserve_order`), `serde_json::Map` iterates keys in sorted order rather than PHP insertion order (`keys`, `values`, `*`, `to_string`). Sort keys or values in queries (`sort(keys(obj))`) when order matters across runtimes.
 4. **No PHP container helpers or object protocols (`utils.php_helpers`):** `Utils::toArray`, `Utils::add`, `Utils::stableSort`, and PHP-native `ArrayAccess`, `Traversable`, and `__toString` inputs are not ported; Rust operates directly on `serde_json::Value`.
 5. **Lexical `let` scope and JSON-value custom callbacks (`interpreter.external_scope`):** `TreeInterpreter::withScope` for host-injected external variables and custom dispatchers receiving unevaluated expression references are not ported. Bind variables inside queries with JEP-18 `let` expressions and register custom JSON-value callbacks on `FunctionRegistry` or `JmesPathServiceProvider::function`.
 6. **Strict JMESPath call grammar (`parser.permissive_calls`):** PHP's parser accepts trailing commas (`length(@,)`), omitted commas (`contains('abc' 'a')`), and parenthesized function names (`(length)(@)`). Rust rejects all three with `JmesPathError::Syntax`, matching the JMESPath specification.
 7. **Finite numeric/JSON semantics and default limits (`runtime.number_and_json_semantics`):**
-   - `to_string` emits compact UTF-8 JSON without escaping `/` as `\/` or non-ASCII characters as `\uXXXX`, and formats floating-point `1.0` as `"1.0"` (PHP formats `1.0` as `"1"`).
-   - `to_number` preserves unsigned 64-bit integers up to `u64::MAX` (`to_number('9223372036854775809')` stays an integer instead of rounding to float), and `sum` keeps exact integer precision when representable (`sum([9223372036854775807, 1, -9223372036854775807])` evaluates to `1`).
+   - `to_string` emits compact UTF-8 JSON without escaping `/` as `\/` or non-ASCII characters as `\uXXXX`, and formats floating-point ``to_string(`1.0`)`` as `"1.0"` (PHP formats `1.0` as `"1"`).
+   - `to_number` preserves unsigned 64-bit integers up to `u64::MAX` (`to_number('9223372036854775809')` stays an integer instead of rounding to float), and `sum` keeps exact integer precision when representable (``sum(`[9223372036854775807, 1, -9223372036854775807]`)`` evaluates to `1`).
    - Bound expression references are not JSON values, so `let $x = &@ in $x == $x` evaluates to `false` (PHP compares closure identity as `true`).
    - Compilation and evaluation enforce `Limits::default()` on every call, and one-shot `search()` does not populate a global cache. Use `Runtime` or Laravel's `JmesPath` singleton when you want cached compilation across calls.
 
 ## Common migration traps
 
 - **Slicing strings in expressions:** Just like PHP's `JmesPath\search`, JMESPath expressions return `null` when slicing a string (`text[1:4]`) because a slice expression wraps in an array projection. Call `utils::slice_str` directly when you want PHP's `Utils::slice($string, ...)` helper.
-- **Object key order in `values(@)` and `*`:** Because `serde_json::Map` stores keys in sorted order, `values({"z": 1, "a": 2})` returns `[2, 1]` in Rust rather than `[1, 2]` in PHP. Apply `sort(...)` or `sort_by(...)` when deterministic cross-language ordering is required.
+- **Object key order in `values(@)` and `*`:** With default `serde_json` features (unless a downstream dependency enables `serde_json/preserve_order`), `serde_json::Map` stores keys in sorted order, so ``values(`{"z": 1, "a": 2}`)`` returns `[2, 1]` in Rust rather than `[1, 2]` in PHP. Apply `sort(...)` or `sort_by(...)` when deterministic cross-language ordering is required.
 - **Cached vs one-shot calls:** Use a shared `Runtime` or Laravel's `JmesPath` service when reusing expressions across requests; `search()` intentionally avoids global mutable cache state.

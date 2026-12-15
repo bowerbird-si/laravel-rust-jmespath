@@ -504,4 +504,63 @@ fn arbitrary_precision_input_numbers_are_validated_and_counted() {
         10,
     );
     assert_eq!(search("@", &finite).unwrap(), finite);
+
+    // Underflowed nonzero decimals (1e-400, -1e-400) must be rejected, not silently coerced to 0.0.
+    for underflow_text in ["1e-400", "-1e-400"] {
+        let underflow: Value = serde_json::from_str(underflow_text).unwrap();
+        assert_eq!(
+            is_equal(&underflow, &json!(0)).unwrap_err(),
+            expected,
+            "{underflow_text}"
+        );
+        assert_eq!(
+            search("@ == `0`", &underflow).unwrap_err(),
+            expected,
+            "{underflow_text}"
+        );
+        assert_eq!(
+            search(&format!("`{underflow_text}`"), &Value::Null).unwrap_err(),
+            expected,
+            "literal {underflow_text}"
+        );
+    }
+}
+
+#[test]
+fn to_number_rejects_underflow_and_accepts_zero_and_subnormal() {
+    for text in ["1e-400", "-1e-400", "0.0001e-400"] {
+        assert_eq!(
+            search("to_number(@)", &json!(text)).unwrap(),
+            Value::Null,
+            "{text}"
+        );
+    }
+    for (text, expected) in [
+        ("0", json!(0)),
+        ("-0", json!(0.0)),
+        ("0.0", json!(0.0)),
+        ("0e-400", json!(0.0)),
+        ("-0.0e-400", json!(0.0)),
+        ("5e-324", json!(5e-324_f64)),
+        ("-5e-324", json!(-5e-324_f64)),
+    ] {
+        assert_eq!(search("to_number(@)", &json!(text)).unwrap(), expected, "{text}");
+    }
+}
+
+#[test]
+fn quoted_field_lookup_uses_expression_budget_not_output_bytes() {
+    let limits = Limits::default().with_max_output_bytes(4);
+    assert_eq!(
+        search_with_limits("missing", &Value::Null, limits).unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        search_with_limits("\"missing\"", &Value::Null, limits).unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        search_with_limits("\"long.field.name\"", &json!({"long.field.name": 1}), limits).unwrap(),
+        json!(1)
+    );
 }

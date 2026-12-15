@@ -61,7 +61,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 - **`runtime.compiler`:** Rust compiles expressions directly to a typed in-memory AST in native code and never generates or loads source files from disk (`CompilerRuntime`, `TreeCompiler`, `JP_PHP_COMPILE`, `Env::createRuntime()`, and `Env::cleanCompileDir()` are not ported). Reuse compiled queries with `Runtime`, `JmesPath`, or `Expression::compile`.
 - **`cli.jp`:** Ships as library crates for Rust and Laravel applications rather than a standalone `jp.php` CLI binary. Inspect tokens, ASTs, and evaluation timing programmatically via `DebugRuntime` or `JmesPath::debug`.
-- **`utils.empty_container_distinction`:** JSON distinguishes arrays (`[]`) from objects (`{}`), matching `serde_json::Value` and the official compliance suite: `is_object([])` is `false`, `[] == {}` is `false`, `keys()`, `values()`, and `merge()` require JSON objects (PHP also accepts non-empty arrays in `values()`/`merge()` and `[]` in `keys()`), object keys remain strings without integer coercion, and `serde_json::Map` iterates keys in sorted order rather than PHP insertion order.
+- **`utils.empty_container_distinction`:** JSON distinguishes arrays (`[]`) from objects (`{}`), matching `serde_json::Value` and the official compliance suite: `is_object([])` is `false`, `[] == {}` is `false`, `keys()`, `values()`, and `merge()` require JSON objects (PHP also accepts non-empty arrays in `values()`/`merge()` and `[]` in `keys()`), object keys remain strings without integer coercion, and with default `serde_json` features (unless a downstream dependency enables `serde_json/preserve_order`) `serde_json::Map` iterates keys in sorted order rather than PHP insertion order.
 - **`utils.php_helpers`:** PHP container-bridging helpers (`Utils::toArray`, `Utils::add`, `Utils::stableSort`) and PHP object protocols (`ArrayAccess`, `Traversable`, `__toString`) are not ported; Rust operates directly on `serde_json::Value`.
 - **`interpreter.external_scope`:** `TreeInterpreter::withScope` for host-injected variables and custom dispatchers receiving unevaluated expression references are not ported; lexical variables use JEP-18 `let` expressions and custom functions register JSON-value callbacks on `FunctionRegistry`.
 - **`parser.permissive_calls`:** Follows the strict JMESPath call grammar and rejects trailing commas (`length(@,)`), omitted commas (`contains('abc' 'a')`), and parenthesized function names (`(length)(@)`) with `JmesPathError::Syntax`.
@@ -81,7 +81,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-jmespath/blob/main/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-58 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+60 tests · 223 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

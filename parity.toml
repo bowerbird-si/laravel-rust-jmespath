@@ -615,7 +615,7 @@ id = "utils.empty_container_distinction"
 upstream = "PHP associative-array semantics (empty [] vs {}, arrays in values()/merge(), keys([]), numeric key coercion, insertion-ordered object iteration)"
 status = "diverged"
 core = false
-reason = "JSON distinguishes arrays ([]) from objects ({}) in serde_json::Value and the official compliance suite: is_object([]) is false, [] != {}, keys()/values()/merge() require JSON objects, object keys stay strings without integer coercion, and serde_json::Map iterates keys in sorted order rather than PHP insertion order."
+reason = "JSON distinguishes arrays ([]) from objects ({}) in serde_json::Value and the official compliance suite: is_object([]) is false, [] != {}, keys()/values()/merge() require JSON objects, object keys stay strings without integer coercion, and with default serde_json features (unless serde_json/preserve_order is enabled) serde_json::Map iterates keys in sorted order rather than PHP insertion order."
 tests = [
   "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
 ]

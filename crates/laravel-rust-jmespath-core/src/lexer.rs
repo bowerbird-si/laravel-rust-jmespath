@@ -321,7 +321,7 @@ impl Scanner<'_> {
             }
             '"' => {
                 let quoted = &self.input[start - 1..self.offset];
-                if let Some((Value::String(value), _, _)) = decode_json(quoted, self.limits, 0)? {
+                if let Ok(value) = serde_json::from_str::<String>(quoted) {
                     token.kind = TokenKind::QuotedIdentifier;
                     token.value = TokenValue::Text(value);
                 } else {
