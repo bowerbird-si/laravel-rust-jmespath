@@ -1,13 +1,15 @@
 {
   "suites": [
     {
-      "name": "jmespath/jmespath.test",
-      "url": "https://github.com/jmespath/jmespath.test",
-      "commit": "53abcc37901891cf4308fcd910eab287416c4609",
-      "commit_date": "2022-05-25T21:45:18Z",
-      "retrieved": "2026-12-15",
+      "name": "jmespath/jmespath.py",
+      "url": "https://github.com/jmespath/jmespath.py",
+      "version": "1.1.0",
+      "commit": "6ff419a8b171d055a9bfc6904605bceb8b7a80ef",
       "license": "MIT",
-      "notes": "Official JMESPath specification compliance suite (benchmarks.json excluded); test-only, not included in published crates.",
+      "license_file": "https://github.com/jmespath/jmespath.py/blob/6ff419a8b171d055a9bfc6904605bceb8b7a80ef/LICENSE",
+      "verified_identical_to": "https://github.com/jmespath/jmespath.test/tree/53abcc37901891cf4308fcd910eab287416c4609/tests",
+      "retrieved": "2026-12-15",
+      "notes": "Official JMESPath specification compliance suite (benchmarks.json excluded) sourced from MIT-licensed jmespath/jmespath.py 1.1.0 and verified byte-for-byte identical to jmespath/jmespath.test commit 53abcc37901891cf4308fcd910eab287416c4609; test-only, not included in published crates.",
       "total_cases": 892,
       "files": {
         "basic.json": {

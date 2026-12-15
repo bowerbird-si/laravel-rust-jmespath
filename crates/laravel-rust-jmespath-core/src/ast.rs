@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use serde_json::Value;
 
@@ -82,7 +84,8 @@ pub enum Ast {
 /// ```
 #[derive(Debug, Clone)]
 pub struct Expression {
-    source: String,
+    source: Arc<str>,
+    cache_weight_bytes: usize,
     tree: Ast,
     limits: Limits,
 }
@@ -95,9 +98,16 @@ impl Expression {
 
     /// Compiles a query with the given limits and uses them for subsequent calls to `search`.
     pub fn compile_with_limits(expression: &str, limits: Limits) -> Result<Self, JmesPathError> {
+        let (tree, nodes) = Parser::with_limits(limits).parse_counted(expression)?;
+        // Reserve room for the source, decoded names and strings, and per-node
+        // storage including spare capacity in vectors and JSON object maps.
+        let cache_weight_bytes = size_of::<Self>()
+            .saturating_add(expression.len().saturating_mul(2))
+            .saturating_add(nodes.saturating_mul(512));
         Ok(Self {
-            tree: Parser::with_limits(limits).parse(expression)?,
-            source: expression.to_owned(),
+            tree,
+            source: Arc::from(expression),
+            cache_weight_bytes,
             limits,
         })
     }
@@ -105,6 +115,14 @@ impl Expression {
     /// Returns the original query text.
     pub fn as_str(&self) -> &str {
         &self.source
+    }
+
+    pub(crate) fn cache_weight_bytes(&self) -> usize {
+        self.cache_weight_bytes
+    }
+
+    pub(crate) fn source(&self) -> Arc<str> {
+        self.source.clone()
     }
 
     /// Returns the AST, corresponding to PHP's `JmesPath\Parser::parse` result.

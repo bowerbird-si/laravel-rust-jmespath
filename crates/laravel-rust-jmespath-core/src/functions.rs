@@ -9,7 +9,7 @@ use crate::JmesPathError;
 use crate::budget::Budget;
 use crate::interpreter::Evaluator;
 use crate::lexer::{identifier_continue, identifier_start};
-use crate::utils::compare_numbers;
+use crate::utils::{FiniteNumber, compare_numbers};
 use crate::value::{Array, ArrayBuilder, Datum, ObjectBuilder, StringBuilder, equal};
 
 type Callback = dyn Fn(&[Value]) -> Result<Value, JmesPathError> + Send + Sync;
@@ -180,19 +180,16 @@ pub(crate) fn dispatch<'a>(
             output.finish()
         }
         "to_number" => {
-            if first.as_number().is_some() {
+            if first.as_number(budget)?.is_some() {
                 return Ok(first.clone());
             }
             let Some(text) = first.as_str() else {
                 return Ok(Datum::NULL);
             };
             budget.scan(text.len())?;
-            if text.trim() != text {
-                return Ok(Datum::NULL);
-            }
-            match serde_json::from_str::<Number>(text) {
-                Ok(number) => Datum::number(number, budget),
-                Err(_) => Ok(Datum::NULL),
+            match FiniteNumber::parse_json(text) {
+                Some(number) => Datum::number(number, budget),
+                None => Ok(Datum::NULL),
             }
         }
         "map" => {
@@ -213,19 +210,15 @@ pub(crate) fn dispatch<'a>(
 
 fn round<'a>(name: &str, value: &Datum<'a>, budget: &Budget) -> Result<Datum<'a>, JmesPathError> {
     let number = value
-        .as_number()
+        .as_number(budget)?
         .ok_or_else(|| wrong_type(name, "a number", value))?;
-    if let Some(integer) = number.as_i64() {
-        return if name == "abs" {
-            Datum::number(Number::from(integer.unsigned_abs()), budget)
-        } else {
-            Ok(value.clone())
-        };
-    }
-    if number.is_u64() {
-        return Ok(value.clone());
-    }
-    let input = number.as_f64().unwrap_or_default();
+    let input = match number {
+        FiniteNumber::I64(integer) if name == "abs" => {
+            return Datum::number(Number::from(integer.unsigned_abs()), budget);
+        }
+        FiniteNumber::I64(_) | FiniteNumber::U64(_) => return Ok(value.clone()),
+        FiniteNumber::F64(input) => input,
+    };
     let result = match name {
         "abs" => input.abs(),
         "ceil" => input.ceil(),
@@ -246,20 +239,16 @@ fn aggregate<'a>(name: &str, array: Array<'_, 'a>, budget: &Budget) -> Result<Da
         budget.step()?;
         let item = item.resolve(budget)?;
         let number = item
-            .as_number()
+            .as_number(budget)?
             .ok_or_else(|| wrong_type(name, "an array of numbers", &item))?;
-        let whole = number
-            .as_i64()
-            .map(i128::from)
-            .or_else(|| number.as_u64().map(i128::from));
-        if let (None, Some(whole)) = (float, whole) {
+        if let (None, Some(whole)) = (float, number.integer()) {
             integer = integer
                 .checked_add(whole)
                 .ok_or_else(|| JmesPathError::InvalidValue {
                     message: "Numeric sum is out of range".to_owned(),
                 })?;
         } else {
-            let next = float.unwrap_or(integer as f64) + number.as_f64().unwrap_or_default();
+            let next = float.unwrap_or(integer as f64) + number.as_f64();
             float = Some(next);
         }
     }
@@ -426,6 +415,8 @@ fn order<'a>(
                 &key,
             ));
         }
+        // A singleton key may never reach the sort or extrema comparator.
+        key.as_number(budget)?;
         key_type = Some(actual);
         if sort {
             budget.allocate(1, 0)?;
@@ -461,7 +452,7 @@ fn order<'a>(
 
 fn compare_keys(left: &Datum<'_>, right: &Datum<'_>, budget: &Budget) -> Result<Ordering, JmesPathError> {
     budget.step()?;
-    if let (Some(a), Some(b)) = (left.as_number(), right.as_number()) {
+    if let (Some(a), Some(b)) = (left.as_number(budget)?, right.as_number(budget)?) {
         return Ok(compare_numbers(a, b));
     }
     if let (Some(a), Some(b)) = (left.as_str(), right.as_str()) {

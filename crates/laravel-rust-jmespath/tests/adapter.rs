@@ -8,8 +8,8 @@ use laravel::{
     validation::{Rule, Rules, ValidationError},
 };
 use laravel_rust_jmespath::{
-    DEFAULT_VALIDATION_MESSAGE, JmesPath, JmesPathConfig, JmesPathRule, JmesPathServiceProvider, Limits,
-    Runtime,
+    DEFAULT_VALIDATION_MESSAGE, JmesPath, JmesPathConfig, JmesPathError, JmesPathRule,
+    JmesPathServiceProvider, LimitKind, Limits, Runtime,
 };
 use serde_json::{Map, Value, json};
 
@@ -24,6 +24,7 @@ const POSITIVE_LIMITS: [&str; 8] = [
     "JMESPATH_MAX_OUTPUT_BYTES",
 ];
 const CACHE_LIMIT: &str = "JMESPATH_MAX_CACHE_ENTRIES";
+const CACHE_BYTES: &str = "JMESPATH_MAX_CACHE_BYTES";
 const MESSAGE: &str = "JMESPATH_VALIDATION_MESSAGE";
 
 fn application(env: Env, provider: Option<JmesPathServiceProvider>) -> Application {
@@ -68,7 +69,11 @@ fn env_overrides_every_limit_and_the_message() {
     let env = POSITIVE_LIMITS
         .into_iter()
         .zip(["512", "128", "10", "20", "12", "200", "64", "1024"])
-        .chain([(CACHE_LIMIT, "0"), (MESSAGE, "Check :attribute.")])
+        .chain([
+            (CACHE_LIMIT, "0"),
+            (CACHE_BYTES, "2048"),
+            (MESSAGE, "Check :attribute."),
+        ])
         .collect();
     let config = JmesPathConfig::from_env(&env);
     assert_eq!(
@@ -83,13 +88,14 @@ fn env_overrides_every_limit_and_the_message() {
             .with_max_output_values(64)
             .with_max_output_bytes(1024)
             .with_max_cache_entries(0)
+            .with_max_cache_bytes(2048)
     );
     assert_eq!(config.validation_message, "Check :attribute.");
 }
 
 #[test]
 fn malformed_env_limits_are_reported_by_config_validation() {
-    for key in POSITIVE_LIMITS.into_iter().chain([CACHE_LIMIT]) {
+    for key in POSITIVE_LIMITS.into_iter().chain([CACHE_LIMIT, CACHE_BYTES]) {
         for value in ["abc", "-5", "99999999999999999999999999999999999"] {
             let config = JmesPathConfig::from_env(&[(key, value)].into_iter().collect());
             let error = config.validate().unwrap_err();
@@ -300,5 +306,59 @@ fn service_search_compile_debug_and_clones_share_the_runtime() {
 
     let uncached = JmesPath::with_limits(Limits::default().with_max_cache_entries(0));
     assert_eq!(uncached.search(query, &data).unwrap(), json!("sample"));
+    assert_eq!(uncached.cache_len(), 0);
+}
+
+#[test]
+fn serde_private_literal_keys_remain_plain_object_keys() {
+    let limits = Limits::default().with_max_ast_depth(2).with_max_ast_nodes(2);
+    for (key, text) in [
+        ("$serde_json::private::RawValue", "[[[[[[[[[[1]]]]]]]]]]"),
+        ("$serde_json::private::Number", "1e999"),
+    ] {
+        let query = format!(r#"`{{"{key}":"{text}"}}`"#);
+        let service = JmesPath::with_limits(limits);
+        let compiled = service.compile(&query).unwrap();
+        let actual = compiled.search(&Value::Null).unwrap();
+        let expected = Value::Object(Map::from_iter([(key.to_owned(), json!(text))]));
+        assert_eq!(actual, expected);
+
+        for (tightened, limit) in [
+            (limits.with_max_ast_depth(1), LimitKind::AstDepth),
+            (limits.with_max_ast_nodes(1), LimitKind::AstNodes),
+        ] {
+            assert_eq!(
+                JmesPath::with_limits(tightened).compile(&query).unwrap_err(),
+                JmesPathError::LimitExceeded { limit, max: 1 }
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn provider_applies_cache_byte_budget() {
+    let provider = JmesPathServiceProvider::new();
+    let app = application([(CACHE_BYTES, "1600")].into_iter().collect(), Some(provider));
+    app.boot().await.unwrap();
+    let service = app.resolve::<JmesPath>().await;
+    assert_eq!(service.limits().max_cache_bytes(), 1_600);
+
+    let first = service.compile("foo").unwrap();
+    service.compile("bar").unwrap();
+    let oversized = format!("'{}'", "x".repeat(1_024));
+    service.compile(&oversized).unwrap();
+    assert_eq!(service.cache_len(), 2);
+    assert!(Arc::ptr_eq(&first, &service.compile("foo").unwrap()));
+    service.compile("baz").unwrap();
+    assert_eq!(service.cache_len(), 1);
+
+    let provider = JmesPathServiceProvider::new();
+    let app = application([(CACHE_BYTES, "0")].into_iter().collect(), Some(provider));
+    app.boot().await.unwrap();
+    let uncached = app.resolve::<JmesPath>().await;
+    assert!(!Arc::ptr_eq(
+        &uncached.compile("foo").unwrap(),
+        &uncached.compile("foo").unwrap()
+    ));
     assert_eq!(uncached.cache_len(), 0);
 }

@@ -59,13 +59,94 @@ pub fn is_equal_bounded(left: &Value, right: &Value, limits: Limits) -> Result<b
     equal(&Datum::Json(left), &Datum::Json(right), &Budget::new(limits), 1)
 }
 
-pub(crate) fn compare_numbers(left: &Number, right: &Number) -> Ordering {
-    fn integer(value: &Number) -> Option<i128> {
-        value
-            .as_i64()
-            .map(i128::from)
-            .or_else(|| value.as_u64().map(i128::from))
+#[derive(Clone, Copy)]
+pub(crate) enum FiniteNumber {
+    I64(i64),
+    U64(u64),
+    F64(f64),
+}
+
+impl FiniteNumber {
+    pub(crate) fn from_json(number: &Number) -> Result<Self, JmesPathError> {
+        if let Some(value) = number.as_i64() {
+            Ok(Self::I64(value))
+        } else if let Some(value) = number.as_u64() {
+            Ok(Self::U64(value))
+        } else if let Some(value) = number.as_f64().filter(|value| value.is_finite()) {
+            Ok(Self::F64(value))
+        } else {
+            Err(number_out_of_range())
+        }
     }
+
+    pub(crate) fn parse_json(text: &str) -> Option<Number> {
+        let mut bytes = text.as_bytes();
+        if let Some(rest) = bytes.strip_prefix(b"-") {
+            bytes = rest;
+        }
+        bytes = match bytes {
+            [b'0', rest @ ..] => rest,
+            [b'1'..=b'9', ..] => skip_digits(bytes),
+            _ => return None,
+        };
+        if let Some(rest) = bytes.strip_prefix(b".") {
+            bytes = skip_digits(rest);
+            if bytes.len() == rest.len() {
+                return None;
+            }
+        }
+        if let [b'e' | b'E', rest @ ..] = bytes {
+            let rest = match rest {
+                [b'+' | b'-', tail @ ..] => tail,
+                _ => rest,
+            };
+            bytes = skip_digits(rest);
+            if bytes.len() == rest.len() {
+                return None;
+            }
+        }
+        if !bytes.is_empty() {
+            return None;
+        }
+        if text != "-0" {
+            if let Ok(value) = text.parse::<i64>() {
+                return Some(Number::from(value));
+            }
+            if let Ok(value) = text.parse::<u64>() {
+                return Some(Number::from(value));
+            }
+        }
+        Number::from_f64(text.parse().ok()?)
+    }
+
+    pub(crate) fn integer(self) -> Option<i128> {
+        match self {
+            Self::I64(value) => Some(i128::from(value)),
+            Self::U64(value) => Some(i128::from(value)),
+            Self::F64(_) => None,
+        }
+    }
+
+    pub(crate) fn as_f64(self) -> f64 {
+        match self {
+            Self::I64(value) => value as f64,
+            Self::U64(value) => value as f64,
+            Self::F64(value) => value,
+        }
+    }
+}
+
+fn skip_digits(bytes: &[u8]) -> &[u8] {
+    &bytes[bytes.iter().take_while(|byte| byte.is_ascii_digit()).count()..]
+}
+
+pub(crate) fn number_out_of_range() -> JmesPathError {
+    JmesPathError::InvalidValue {
+        message: "number out of finite range".into(),
+    }
+}
+
+pub(crate) fn compare_numbers(left: FiniteNumber, right: FiniteNumber) -> Ordering {
     fn integer_float(integer: i128, float: f64) -> Ordering {
         // All supported unsigned and signed integers fit in i128. Convert the
         // float to its truncated integer to avoid rounding large integer operands.
@@ -76,14 +157,18 @@ pub(crate) fn compare_numbers(left: &Number, right: &Number) -> Ordering {
         }
     }
 
-    match (integer(left), integer(right)) {
+    match (left.integer(), right.integer()) {
         (Some(a), Some(b)) => a.cmp(&b),
-        (Some(a), None) => integer_float(a, right.as_f64().unwrap_or_default()),
-        (None, Some(b)) => integer_float(b, left.as_f64().unwrap_or_default()).reverse(),
-        (None, None) => left
-            .as_f64()
-            .partial_cmp(&right.as_f64())
-            .unwrap_or(Ordering::Equal),
+        (Some(a), None) => integer_float(a, right.as_f64()),
+        (None, Some(b)) => integer_float(b, left.as_f64()).reverse(),
+        (None, None) => {
+            let (left, right) = (left.as_f64(), right.as_f64());
+            if left == right {
+                Ordering::Equal
+            } else {
+                left.total_cmp(&right)
+            }
+        }
     }
 }
 

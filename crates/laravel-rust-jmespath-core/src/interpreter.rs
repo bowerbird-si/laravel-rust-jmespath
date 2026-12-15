@@ -280,7 +280,8 @@ impl Evaluator<'_> {
             return Ok(Datum::boolean(same == (operator == Comparator::Equal)));
         }
 
-        let (Some(left), Some(right)) = (left.as_number(), right.as_number()) else {
+        let (Some(left), Some(right)) = (left.as_number(&self.budget)?, right.as_number(&self.budget)?)
+        else {
             return Ok(Datum::NULL);
         };
         let order = compare_numbers(left, right);

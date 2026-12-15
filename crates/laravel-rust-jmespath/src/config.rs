@@ -49,6 +49,7 @@ limit_readers! {
     read_output_values => "JMESPATH_MAX_OUTPUT_VALUES",
     read_output_bytes => "JMESPATH_MAX_OUTPUT_BYTES",
     read_cache_entries => "JMESPATH_MAX_CACHE_ENTRIES",
+    read_cache_bytes => "JMESPATH_MAX_CACHE_BYTES",
 }
 
 /// Laravel configuration for JMESPath queries, with defaults from [`Limits`].
@@ -96,6 +97,9 @@ pub struct JmesPathConfig {
     /// Maximum cached expressions (`JMESPATH_MAX_CACHE_ENTRIES`). Zero disables caching.
     #[env(with = read_cache_entries, default = DEFAULT_MAX_CACHE_ENTRIES)]
     pub max_cache_entries: usize,
+    /// Aggregate cache weight budget in bytes (`JMESPATH_MAX_CACHE_BYTES`). Zero disables caching.
+    #[env(with = read_cache_bytes, default = DEFAULT_MAX_CACHE_BYTES)]
+    pub max_cache_bytes: usize,
     /// Laravel validation message template (`JMESPATH_VALIDATION_MESSAGE`), with `:attribute` substitution.
     ///
     /// Laravel's environment reader treats an empty variable as unset and uses the default.
@@ -160,6 +164,7 @@ impl JmesPathConfig {
             .with_max_eval_steps(self.max_eval_steps)
             .with_max_output_values(self.max_output_values)
             .with_max_output_bytes(self.max_output_bytes)
-            .with_max_cache_entries(self.max_cache_entries))
+            .with_max_cache_entries(self.max_cache_entries)
+            .with_max_cache_bytes(self.max_cache_bytes))
     }
 }

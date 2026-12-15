@@ -20,6 +20,7 @@ pub struct Limits {
     max_output_values: usize,
     max_output_bytes: usize,
     max_cache_entries: usize,
+    max_cache_bytes: usize,
 }
 
 /// Implementation ceiling for recursive operations.
@@ -52,6 +53,9 @@ pub const DEFAULT_MAX_OUTPUT_BYTES: usize = 4 * 1024 * 1024;
 /// Default maximum cached expressions, matching PHP’s `JmesPath\AstRuntime`.
 pub const DEFAULT_MAX_CACHE_ENTRIES: usize = 1_024;
 
+/// Default aggregate weight budget for PHP's `JmesPath\AstRuntime` cache equivalent, in bytes.
+pub const DEFAULT_MAX_CACHE_BYTES: usize = 2 * 1024 * 1024;
+
 impl Default for Limits {
     fn default() -> Self {
         Self {
@@ -64,6 +68,7 @@ impl Default for Limits {
             max_output_values: DEFAULT_MAX_OUTPUT_VALUES,
             max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES,
             max_cache_entries: DEFAULT_MAX_CACHE_ENTRIES,
+            max_cache_bytes: DEFAULT_MAX_CACHE_BYTES,
         }
     }
 }
@@ -165,6 +170,22 @@ impl Limits {
     /// Sets the maximum cached expressions, matching PHP’s `JmesPath\AstRuntime`.
     pub const fn with_max_cache_entries(mut self, max: usize) -> Self {
         self.max_cache_entries = max;
+        self
+    }
+
+    /// Returns the aggregate weight budget for cached expressions. Zero disables caching.
+    pub const fn max_cache_bytes(&self) -> usize {
+        self.max_cache_bytes
+    }
+
+    /// Sets the aggregate weight budget in bytes for PHP's `JmesPath\AstRuntime` cache equivalent.
+    ///
+    /// ```
+    /// use laravel_rust_jmespath_core::Limits;
+    /// assert_eq!(Limits::default().with_max_cache_bytes(0).max_cache_bytes(), 0);
+    /// ```
+    pub const fn with_max_cache_bytes(mut self, max: usize) -> Self {
+        self.max_cache_bytes = max;
         self
     }
 

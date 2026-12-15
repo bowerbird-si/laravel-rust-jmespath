@@ -99,6 +99,29 @@ fn ast_nodes_include_json_literal_values() {
 }
 
 #[test]
+fn literal_budgets_include_aggregate_bytes_and_nested_ast_depth() {
+    assert_limit(
+        Expression::compile_with_limits(r#"`["abc","def"]`"#, Limits::default().with_max_output_bytes(12)),
+        LimitKind::OutputBytes,
+        12,
+    );
+    assert_limit(
+        Expression::compile_with_limits("!`[0]`", Limits::default().with_max_ast_depth(2)),
+        LimitKind::AstDepth,
+        2,
+    );
+    let limits = Limits::default().with_max_ast_depth(usize::MAX);
+    let at_ceiling = format!("`{}0{}`", "[".repeat(95), "]".repeat(95));
+    assert!(Expression::compile_with_limits(&at_ceiling, limits).is_ok());
+    let over_ceiling = format!("`{}0{}`", "[".repeat(96), "]".repeat(96));
+    assert_limit(
+        Expression::compile_with_limits(&over_ceiling, limits),
+        LimitKind::AstDepth,
+        96,
+    );
+}
+
+#[test]
 fn eval_depth_bounds_ast_and_dynamic_expression_references() {
     let limits = Limits::default().with_max_eval_depth(5);
     let expression = Expression::compile("!!!!!!!@").unwrap();
@@ -209,6 +232,38 @@ fn cache_capacity_clears_and_zero_disables_caching() {
     let first = runtime.compile("a").unwrap();
     assert!(!Arc::ptr_eq(&first, &runtime.compile("a").unwrap()));
     assert_eq!(runtime.cache_len(), 0);
+}
+
+#[test]
+fn cache_weight_is_aggregate_and_oversized_entries_preserve_the_cache() {
+    let limits = Limits::default().with_max_cache_bytes(1_600);
+    let runtime = Runtime::with_limits(limits);
+    let first = runtime.compile("a").unwrap();
+    let second = runtime.compile("b").unwrap();
+    assert_eq!(runtime.cache_len(), 2);
+
+    let oversized = format!("'{}'", "x".repeat(1_024));
+    let compiled = runtime.compile(&oversized).unwrap();
+    assert_eq!(compiled.as_str(), oversized);
+    assert!(!Arc::ptr_eq(&compiled, &runtime.compile(&oversized).unwrap()));
+    assert_eq!(runtime.cache_len(), 2);
+    assert!(Arc::ptr_eq(&first, &runtime.compile("a").unwrap()));
+    assert!(Arc::ptr_eq(&second, &runtime.compile("b").unwrap()));
+
+    runtime.compile("c").unwrap();
+    assert_eq!(runtime.cache_len(), 1);
+    assert!(!Arc::ptr_eq(&first, &runtime.compile("a").unwrap()));
+    runtime.clear_cache();
+    runtime.compile("a").unwrap();
+    runtime.compile("b").unwrap();
+    assert_eq!(runtime.cache_len(), 2);
+
+    let uncached = Runtime::with_limits(limits.with_max_cache_bytes(0));
+    assert!(!Arc::ptr_eq(
+        &uncached.compile("a").unwrap(),
+        &uncached.compile("a").unwrap()
+    ));
+    assert_eq!(uncached.cache_len(), 0);
 }
 
 #[test]
@@ -372,4 +427,81 @@ fn serialization_can_fill_its_exact_byte_budget() {
         search_with_limits("to_string(@)", &json!([1]), limits).unwrap(),
         json!("[1]")
     );
+}
+
+#[test]
+fn expression_references_are_never_equal() {
+    assert_eq!(
+        search("let $x = &@ in $x == $x", &Value::Null).unwrap(),
+        json!(false)
+    );
+}
+
+#[test]
+fn to_number_validates_numeric_grammar_before_parsing() {
+    let data = json!(format!(r#""{}""#, r"\u0061".repeat(8_192)));
+    assert_eq!(
+        search_with_limits("to_number(@)", &data, Limits::default().with_max_output_bytes(4)).unwrap(),
+        Value::Null
+    );
+    for text in [
+        "", "+1", "01", "-01", " 1", "1 ", "1.", ".1", "1e", "1e+", "1e1x", "１２",
+    ] {
+        assert_eq!(
+            search("to_number(@)", &json!(text)).unwrap(),
+            Value::Null,
+            "{text}"
+        );
+    }
+    for (text, expected) in [
+        ("-1.25E+2", json!(-125.0)),
+        ("0e-1", json!(0.0)),
+        ("18446744073709551615", json!(u64::MAX)),
+        ("-9223372036854775808", json!(i64::MIN)),
+    ] {
+        assert_eq!(search("to_number(@)", &json!(text)).unwrap(), expected, "{text}");
+    }
+}
+
+#[test]
+fn arbitrary_precision_input_numbers_are_validated_and_counted() {
+    // serde_json rejects this input while parsing unless arbitrary_precision is enabled.
+    let Ok(invalid) = serde_json::from_str::<Value>("1e999") else {
+        return;
+    };
+    let expected = JmesPathError::InvalidValue {
+        message: "number out of finite range".into(),
+    };
+    assert_eq!(is_equal(&invalid, &invalid).unwrap_err(), expected);
+    let data = json!({"bad": invalid, "items": [0]});
+    for query in [
+        "bad",
+        "bad == bad",
+        "bad < `0`",
+        "bad <= `0`",
+        "bad > `0`",
+        "bad >= `0`",
+        "abs(bad)",
+        "ceil(bad)",
+        "floor(bad)",
+        "to_number(bad)",
+        "let $key = bad in sort_by(items, &$key)",
+        "let $key = bad in max_by(items, &$key)",
+        "let $key = bad in min_by(items, &$key)",
+    ] {
+        assert_eq!(search(query, &data).unwrap_err(), expected, "{query}");
+    }
+    let numbers = Value::Array(vec![data["bad"].clone(), json!(0)]);
+    for query in ["sort(@)", "max(@)", "min(@)", "sum(@)", "avg(@)"] {
+        assert_eq!(search(query, &numbers).unwrap_err(), expected, "{query}");
+    }
+
+    let text = format!("1.{}1", "0".repeat(8_192));
+    let finite: Value = serde_json::from_str(&text).unwrap();
+    assert_limit(
+        search_with_limits("@", &finite, Limits::default().with_max_output_bytes(10)),
+        LimitKind::OutputBytes,
+        10,
+    );
+    assert_eq!(search("@", &finite).unwrap(), finite);
 }

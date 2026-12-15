@@ -29,11 +29,19 @@ impl Parser {
 
     /// Parses a query into an AST, corresponding to PHP's `JmesPath\Parser::parse`.
     pub fn parse(&self, expression: &str) -> Result<Ast, JmesPathError> {
-        let tokens = Lexer::with_limits(self.limits).tokenize(expression)?;
-        self.parse_tokens(expression, tokens)
+        self.parse_counted(expression).map(|(ast, _)| ast)
     }
 
-    pub(crate) fn parse_tokens(&self, expression: &str, tokens: Vec<Token>) -> Result<Ast, JmesPathError> {
+    pub(crate) fn parse_counted(&self, expression: &str) -> Result<(Ast, usize), JmesPathError> {
+        let tokens = Lexer::with_limits(self.limits).tokenize(expression)?;
+        self.parse_counted_tokens(expression, tokens)
+    }
+
+    fn parse_counted_tokens(
+        &self,
+        expression: &str,
+        tokens: Vec<Token>,
+    ) -> Result<(Ast, usize), JmesPathError> {
         let mut state = State {
             tokens: tokens.into(),
             expression,
@@ -45,7 +53,7 @@ impl Parser {
         if state.kind() != TokenKind::Eof {
             return Err(state.syntax("Did not reach the end of the token stream"));
         }
-        Ok(node.ast)
+        Ok((node.ast, state.nodes))
     }
 }
 

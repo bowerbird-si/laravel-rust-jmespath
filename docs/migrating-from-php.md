@@ -55,16 +55,22 @@ Every `diverged` row in [`parity.toml`](../parity.toml) is listed below:
 
 1. **No filesystem code compiler (`runtime.compiler`):** PHP's `CompilerRuntime` and `TreeCompiler` emit PHP files into a temporary or `JP_PHP_COMPILE` directory and `require` them. Rust compiles JMESPath expressions directly to a typed in-memory AST in native code and never writes or executes files on disk. Replace `CompilerRuntime` with `Runtime`, `JmesPath`, or precompiled `Expression::compile` values.
 2. **No standalone `jp.php` CLI (`cli.jp`):** This package ships library crates (`laravel-rust-jmespath-core` and `laravel-rust-jmespath`) rather than an executable. Use `DebugRuntime` or `JmesPath::debug` to inspect tokens, ASTs, and timings in code or tests.
-3. **Distinct empty arrays and empty objects (`utils.empty_container_distinction`):** PHP associative decoding (`json_decode($s, true)`) collapses `[]` and `{}` into the same empty PHP array, so `jmespath.php` treats `[]` as both an array and an object (`isObject([]) === true`, `[] == {}`, and `values()`/`merge()` accept arrays). Rust preserves JSON's distinction (`serde_json::Value::Array` vs `Value::Object`), matching the official `jmespath/jmespath.test` suite:
-   - `is_object(&json!([]))` is `false`.
-   - `[] == {}` evaluates to `false`.
+3. **JSON array/object semantics and key ordering (`utils.empty_container_distinction`):** PHP associative decoding (`json_decode($s, true)`) collapses `[]` and `{}` into one array type, accepts non-empty arrays in `values()` and `merge()`, accepts `[]` in `keys()`, coerces numeric string keys to integers, and preserves insertion order. Rust preserves JSON's distinction (`serde_json::Value::Array` vs `Value::Object`), matching the official compliance suite:
+   - `is_object(&json!([]))` is `false` and `[] == {}` is `false`.
    - Object projection `*` on `[]` returns `null`.
-   - `values()` and `merge()` require JSON objects and return `JmesPathError::InvalidType` for arrays.
-4. **Resource limits enabled by default:** PHP does not bound expression size, recursion depth, evaluation steps, or output growth. Rust applies `Limits::default()` on every call. Raise specific limits with `search_with_limits` or `JmesPathConfig` if you intentionally process very large trusted documents.
+   - `keys()`, `values()`, and `merge()` require JSON objects and return `JmesPathError::InvalidType` for arrays (empty or non-empty).
+   - `serde_json::Map` iterates keys in sorted order rather than PHP insertion order (`keys`, `values`, `*`, `to_string`). Sort keys or values in queries (`sort(keys(obj))`) when order matters across runtimes.
+4. **No PHP container helpers or object protocols (`utils.php_helpers`):** `Utils::toArray`, `Utils::add`, `Utils::stableSort`, and PHP-native `ArrayAccess`, `Traversable`, and `__toString` inputs are not ported; Rust operates directly on `serde_json::Value`.
+5. **Lexical `let` scope and JSON-value custom callbacks (`interpreter.external_scope`):** `TreeInterpreter::withScope` for host-injected external variables and custom dispatchers receiving unevaluated expression references are not ported. Bind variables inside queries with JEP-18 `let` expressions and register custom JSON-value callbacks on `FunctionRegistry` or `JmesPathServiceProvider::function`.
+6. **Strict JMESPath call grammar (`parser.permissive_calls`):** PHP's parser accepts trailing commas (`length(@,)`), omitted commas (`contains('abc' 'a')`), and parenthesized function names (`(length)(@)`). Rust rejects all three with `JmesPathError::Syntax`, matching the JMESPath specification.
+7. **Finite numeric/JSON semantics and default limits (`runtime.number_and_json_semantics`):**
+   - `to_string` emits compact UTF-8 JSON without escaping `/` as `\/` or non-ASCII characters as `\uXXXX`, and formats floating-point `1.0` as `"1.0"` (PHP formats `1.0` as `"1"`).
+   - `to_number` preserves unsigned 64-bit integers up to `u64::MAX` (`to_number('9223372036854775809')` stays an integer instead of rounding to float), and `sum` keeps exact integer precision when representable (`sum([9223372036854775807, 1, -9223372036854775807])` evaluates to `1`).
+   - Bound expression references are not JSON values, so `let $x = &@ in $x == $x` evaluates to `false` (PHP compares closure identity as `true`).
+   - Compilation and evaluation enforce `Limits::default()` on every call, and one-shot `search()` does not populate a global cache. Use `Runtime` or Laravel's `JmesPath` singleton when you want cached compilation across calls.
 
 ## Common migration traps
 
 - **Slicing strings in expressions:** Just like PHP's `JmesPath\search`, JMESPath expressions return `null` when slicing a string (`text[1:4]`) because a slice expression wraps in an array projection. Call `utils::slice_str` directly when you want PHP's `Utils::slice($string, ...)` helper.
-- **Unicode escaping in `to_string`:** `serde_json` emits compact UTF-8 JSON without escaping `/` as `\/` or non-ASCII characters as `\uXXXX`, matching standard JSON and `jmespath/jmespath.test`.
-- **Function argument trailing commas:** Follow standard JMESPath syntax (`length(@)` rather than `length(@,)`).
-- **One-shot `search()` does not share a global cache:** If your PHP code relied on `JmesPath\search()` caching parsed ASTs across calls, use a shared `Runtime` or Laravel's `JmesPath` singleton instead.
+- **Object key order in `values(@)` and `*`:** Because `serde_json::Map` stores keys in sorted order, `values({"z": 1, "a": 2})` returns `[2, 1]` in Rust rather than `[1, 2]` in PHP. Apply `sort(...)` or `sort_by(...)` when deterministic cross-language ordering is required.
+- **Cached vs one-shot calls:** Use a shared `Runtime` or Laravel's `JmesPath` service when reusing expressions across requests; `search()` intentionally avoids global mutable cache state.

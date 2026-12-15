@@ -1,6 +1,6 @@
 use std::collections::HashMap;
-use std::fmt;
 use std::sync::{Arc, RwLock};
+use std::{fmt, mem};
 
 use serde_json::Value;
 
@@ -32,7 +32,13 @@ pub fn search_with_limits(expression: &str, data: &Value, limits: Limits) -> Res
 pub struct Runtime {
     limits: Limits,
     interpreter: TreeInterpreter,
-    cache: RwLock<HashMap<String, Arc<Expression>>>,
+    cache: RwLock<Cache>,
+}
+
+#[derive(Default)]
+struct Cache {
+    entries: HashMap<Arc<str>, Arc<Expression>>,
+    bytes: usize,
 }
 
 impl Runtime {
@@ -70,21 +76,27 @@ impl Runtime {
         self.cache
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entries
             .len()
     }
 
     /// Drops this runtime’s cached expressions.
     pub fn clear_cache(&self) {
-        self.cache
+        let mut cache = self
+            .cache
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clear();
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let evicted = mem::take(&mut *cache);
+        drop(cache);
+        drop(evicted);
     }
 
     /// Returns a compiled query, caching it when caching is enabled.
     pub fn compile(&self, expression: &str) -> Result<Arc<Expression>, JmesPathError> {
-        let max = self.limits.max_cache_entries();
-        if max != 0 {
+        let max_entries = self.limits.max_cache_entries();
+        let max_bytes = self.limits.max_cache_bytes();
+        let enabled = max_entries != 0 && max_bytes != 0;
+        if enabled {
             // Validate length before hashing user input.
             crate::budget::check(
                 expression.len(),
@@ -95,25 +107,31 @@ impl Runtime {
                 .cache
                 .read()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            if let Some(compiled) = cache.get(expression) {
+            if let Some(compiled) = cache.entries.get(expression) {
                 return Ok(compiled.clone());
             }
         }
         let compiled = Arc::new(Expression::compile_with_limits(expression, self.limits)?);
-        if max == 0 {
+        let weight = compiled.cache_weight_bytes();
+        if !enabled || weight > max_bytes {
             return Ok(compiled);
         }
         let mut cache = self
             .cache
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(existing) = cache.get(expression) {
+        if let Some(existing) = cache.entries.get(expression) {
             return Ok(existing.clone());
         }
-        if cache.len() >= max {
-            cache.clear();
-        }
-        cache.insert(expression.to_owned(), compiled.clone());
+        let evicted = if cache.entries.len() >= max_entries || cache.bytes > max_bytes - weight {
+            Some(mem::take(&mut *cache))
+        } else {
+            None
+        };
+        cache.bytes += weight;
+        cache.entries.insert(compiled.source(), compiled.clone());
+        drop(cache);
+        drop(evicted);
         Ok(compiled)
     }
 

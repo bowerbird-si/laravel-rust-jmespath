@@ -5,6 +5,7 @@ use serde_json::{Map, Number, Value};
 
 use crate::budget::{Budget, add, check};
 use crate::interpreter::Scope;
+use crate::utils::FiniteNumber;
 use crate::{Ast, JmesPathError, LimitKind};
 
 /// The evaluator borrows input JSON, and shares intermediate values with lexical
@@ -192,6 +193,10 @@ fn escaped_bytes(text: &[u8], budget: &Budget) -> Result<usize, JmesPathError> {
     let max = budget.limits.max_output_bytes();
     check(text.len(), max, LimitKind::OutputBytes)?;
     budget.scan(text.len())?;
+    escaped_len(text, max)
+}
+
+pub(crate) fn escaped_len(text: &[u8], max: usize) -> Result<usize, JmesPathError> {
     let mut bytes = text.len();
     for byte in text {
         let extra = match byte {
@@ -202,6 +207,36 @@ fn escaped_bytes(text: &[u8], budget: &Budget) -> Result<usize, JmesPathError> {
         bytes = add(bytes, extra, max, LimitKind::OutputBytes)?;
     }
     Ok(bytes)
+}
+
+pub(crate) fn number_bytes(value: &Number) -> Result<usize, JmesPathError> {
+    #[derive(Default)]
+    struct ByteCount(usize);
+
+    impl std::io::Write for ByteCount {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0 = self.0.saturating_add(bytes.len());
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    // Count the original representation without copying its decimal text.
+    // With arbitrary_precision, a finite number can still have a long encoding.
+    let mut bytes = ByteCount::default();
+    serde_json::to_writer(&mut bytes, value).map_err(|error| JmesPathError::Runtime {
+        message: error.to_string(),
+    })?;
+    Ok(bytes.0)
+}
+
+fn checked_number(value: &Number, budget: &Budget) -> Result<(FiniteNumber, usize), JmesPathError> {
+    let bytes = number_bytes(value)?;
+    budget.scan(bytes.saturating_sub(24))?;
+    Ok((FiniteNumber::from_json(value)?, bytes))
 }
 
 fn string_shape(text: &str, budget: &Budget) -> Result<Shape, JmesPathError> {
@@ -337,7 +372,7 @@ impl<'a> Datum<'a> {
     }
 
     pub(crate) fn number(value: Number, budget: &Budget) -> Result<Self, JmesPathError> {
-        let shape = Shape::leaf(value.to_string().len());
+        let shape = Shape::leaf(checked_number(&value, budget)?.1);
         budget.allocate(1, shape.bytes)?;
         Ok(Self::shared(Kind::Scalar(Value::Number(value)), shape))
     }
@@ -384,8 +419,11 @@ impl<'a> Datum<'a> {
         self.scalar()?.as_str()
     }
 
-    pub(crate) fn as_number(&self) -> Option<&Number> {
-        self.scalar()?.as_number()
+    pub(crate) fn as_number(&self, budget: &Budget) -> Result<Option<FiniteNumber>, JmesPathError> {
+        self.scalar()
+            .and_then(Value::as_number)
+            .map(|value| checked_number(value, budget).map(|(number, _)| number))
+            .transpose()
     }
 
     pub(crate) fn is_null(&self) -> bool {
@@ -420,7 +458,7 @@ impl<'a> Datum<'a> {
             Self::Json(value) => match value {
                 Value::Null => Shape::leaf(4),
                 Value::Bool(value) => Shape::leaf(if *value { 4 } else { 5 }),
-                Value::Number(value) => Shape::leaf(value.to_string().len()),
+                Value::Number(value) => Shape::leaf(checked_number(value, budget)?.1),
                 Value::String(value) => string_shape(value, budget)?,
                 Value::Array(values) => {
                     let mut shape = Shape::leaf(2);
@@ -624,6 +662,11 @@ pub(crate) fn equal(
 ) -> Result<bool, JmesPathError> {
     budget.depth(depth)?;
     budget.step()?;
+    match (left.as_number(budget)?, right.as_number(budget)?) {
+        (Some(a), Some(b)) => return Ok(crate::utils::compare_numbers(a, b).is_eq()),
+        (None, None) => {}
+        _ => return Ok(false),
+    }
     match (left.array(), right.array()) {
         (Some(left), Some(right)) => {
             if left.len() != right.len() {
@@ -656,9 +699,6 @@ pub(crate) fn equal(
         }
         (None, None) => {}
         _ => return Ok(false),
-    }
-    if let (Some(a), Some(b)) = (left.as_number(), right.as_number()) {
-        return Ok(crate::utils::compare_numbers(a, b).is_eq());
     }
     if let (Some(a), Some(b)) = (left.as_str(), right.as_str()) {
         budget.scan(a.len().min(b.len()))?;

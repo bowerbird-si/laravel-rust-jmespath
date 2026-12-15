@@ -41,7 +41,7 @@ upstream = "JmesPath\\search($expression, $data) / JmesPath\\Env::search($expres
 status = "covered"
 core = true
 tests = [
-  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::search_helper_matches_php",
   "conformance/fixtures/expressions.json#expr-id-simple",
 ]
 
@@ -553,7 +553,7 @@ tests = [
 
 [[ability]]
 id = "fn.custom_dispatcher"
-upstream = "Custom function dispatcher passed to AstRuntime / TreeInterpreter"
+upstream = "Custom function dispatcher passed to AstRuntime / TreeInterpreter (Rust registers named JSON-value callbacks via FunctionRegistry)"
 status = "covered"
 core = false
 tests = [
@@ -612,10 +612,44 @@ tests = [
 
 [[ability]]
 id = "utils.empty_container_distinction"
-upstream = "PHP associative-array conflation of empty [] and {} (isObject([]), isEqual([], {}), values([]), merge([], []))"
+upstream = "PHP associative-array semantics (empty [] vs {}, arrays in values()/merge(), keys([]), numeric key coercion, insertion-ordered object iteration)"
 status = "diverged"
 core = false
-reason = "JSON distinguishes empty arrays ([]) from empty objects ({}), matching serde_json::Value and the official jmespath/jmespath.test suite: is_object([]) is false, [] != {}, and values()/merge() require JSON objects."
+reason = "JSON distinguishes arrays ([]) from objects ({}) in serde_json::Value and the official compliance suite: is_object([]) is false, [] != {}, keys()/values()/merge() require JSON objects, object keys stay strings without integer coercion, and serde_json::Map iterates keys in sorted order rather than PHP insertion order."
 tests = [
   "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+]
+
+[[ability]]
+id = "utils.php_helpers"
+upstream = "JmesPath\\Utils::toArray(), Utils::add(), Utils::stableSort(), and PHP-native ArrayAccess/Traversable/__toString inputs"
+status = "diverged"
+core = false
+reason = "Rust operates directly on serde_json::Value and uses standard stable sorting and checked numeric addition internally rather than exposing PHP container-bridging helpers or PHP object protocols."
+
+[[ability]]
+id = "interpreter.external_scope"
+upstream = "JmesPath\\TreeInterpreter::withScope($scope) for host-injected variables and custom dispatchers receiving expression references"
+status = "diverged"
+core = false
+reason = "Lexical variables are bound inside queries via JEP-18 let expressions and custom functions register pure JSON-value callbacks on FunctionRegistry; external host variable injection and custom expref dispatchers are not exposed."
+
+[[ability]]
+id = "parser.permissive_calls"
+upstream = "PHP Parser accepting trailing commas (length(@,)), omitted commas (contains('abc' 'a')), and parenthesized function names ((length)(@))"
+status = "diverged"
+core = false
+reason = "Follows the strict JMESPath grammar and rejects trailing commas, omitted argument commas, and parenthesized function names with JmesPathError::Syntax."
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+]
+
+[[ability]]
+id = "runtime.number_and_json_semantics"
+upstream = "PHP-specific number/JSON formatting (to_string(1.0) -> '1' and \\/ escaping, float rounding in to_number/sum, expref self-equality, unbounded global search cache)"
+status = "diverged"
+core = false
+reason = "Uses finite i64/u64/f64 JSON semantics (to_string emits compact UTF-8 JSON with 1.0 as '1.0', to_number preserves u64 up to u64::MAX, sum keeps exact integer precision when representable, bound exprefs compare false with ==), enforces default Limits, and keeps one-shot search() free of a global cache."
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/security_limits.rs::numeric_order_and_overflow_are_checked",
 ]

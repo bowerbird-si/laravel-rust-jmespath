@@ -17,6 +17,7 @@ Every compilation and evaluation runs under a `Limits` struct so untrusted expre
 | `max_output_values` | `JMESPATH_MAX_OUTPUT_VALUES` | `65536` | Maximum JSON nodes materialized during one evaluation |
 | `max_output_bytes` | `JMESPATH_MAX_OUTPUT_BYTES` | `4194304` (4 MiB) | Maximum compact JSON bytes materialized during one evaluation |
 | `max_cache_entries` | `JMESPATH_MAX_CACHE_ENTRIES` | `1024` | Maximum compiled queries cached by `Runtime` (`0` disables caching) |
+| `max_cache_bytes` | `JMESPATH_MAX_CACHE_BYTES` | `2097152` (2 MiB) | Aggregate estimated size of compiled queries cached by `Runtime` (`0` disables caching) |
 | `validation_message` | `JMESPATH_VALIDATION_MESSAGE` | `"The :attribute must be a valid JMESPath expression."` | Default rejection template for `JmesPathRule` |
 
 ### Validation rules at boot
@@ -24,7 +25,7 @@ Every compilation and evaluation runs under a `Limits` struct so untrusted expre
 `JmesPathConfig::validate` returns `ConfigError` and halts application boot when:
 
 - Any numeric `JMESPATH_*` environment variable is not a valid non-negative `usize` (for example `JMESPATH_MAX_TOKENS=abc`).
-- Any budget other than `max_cache_entries` is set to `0`.
+- A compilation or evaluation budget is set to `0`. Both cache limits accept zero.
 - `validation_message` is set programmatically to a blank string (note that Laravel's environment reader treats an empty `JMESPATH_VALIDATION_MESSAGE=` variable as unset and falls back to the default).
 
 ### Programmatic configuration

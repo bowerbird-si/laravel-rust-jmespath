@@ -1,8 +1,13 @@
 // Behaviour from mtdowling/jmespath.php 2.11.0 (MIT).
+use std::fmt;
+
 use serde::Serialize;
-use serde_json::Value;
+use serde::de::{self, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_json::{Map, Number, Value};
 
 use crate::budget::{add, check};
+use crate::utils::{FiniteNumber, number_out_of_range};
+use crate::value::{escaped_len, number_bytes};
 use crate::{JmesPathError, LimitKind, Limits};
 
 macro_rules! token_kinds {
@@ -316,45 +321,26 @@ impl Scanner<'_> {
             }
             '"' => {
                 let quoted = &self.input[start - 1..self.offset];
-                match serde_json::from_str::<String>(quoted) {
-                    Ok(value) => {
-                        token.kind = TokenKind::QuotedIdentifier;
-                        token.value = TokenValue::Text(value);
-                    }
-                    Err(_) => token.value = TokenValue::Text(quoted.to_owned()),
+                if let Some((Value::String(value), _, _)) = decode_json(quoted, self.limits, 0)? {
+                    token.kind = TokenKind::QuotedIdentifier;
+                    token.value = TokenValue::Text(value);
+                } else {
+                    token.value = TokenValue::Text(quoted.to_owned());
                 }
             }
             _ => {
                 let body = unescape_delimiter(body, delimiter);
-                let (depth, count) = literal_shape(&body, self.limits, self.literal_nodes)?;
-                match serde_json::from_str::<Value>(&body) {
-                    Ok(value) => {
-                        token.kind = TokenKind::Literal;
-                        token.value = TokenValue::Literal(value);
-                        self.literal(&mut token, depth.max(1), count.max(1))?;
-                    }
-                    Err(error) if error.to_string().starts_with("number out of range") => {
-                        return Err(JmesPathError::InvalidValue {
-                            message: "JSON literal number is out of range".to_owned(),
-                        });
-                    }
-                    Err(_) => {
-                        check_json_string(&mut body.chars().peekable(), self.limits)?;
-                        let quoted = format!("\"{body}\"");
-                        match serde_json::from_str::<String>(&quoted) {
-                            Ok(value) => {
-                                check(
-                                    value.len(),
-                                    self.limits.max_output_bytes(),
-                                    LimitKind::OutputBytes,
-                                )?;
-                                token.kind = TokenKind::Literal;
-                                token.value = TokenValue::Literal(Value::String(value));
-                                self.literal(&mut token, 1, 1)?;
-                            }
-                            Err(_) => token.value = TokenValue::Text(body),
-                        }
-                    }
+                let decoded = match decode_json(&body, self.limits, self.literal_nodes)? {
+                    Some(decoded) => Some(decoded),
+                    // PHP also accepts backtick-delimited strings without double quotes.
+                    None => decode_json(&format!("\"{body}\""), self.limits, self.literal_nodes)?,
+                };
+                if let Some((value, depth, nodes)) = decoded {
+                    token.kind = TokenKind::Literal;
+                    token.value = TokenValue::Literal(value);
+                    self.literal(&mut token, depth, nodes)?;
+                } else {
+                    token.value = TokenValue::Text(body);
                 }
             }
         }
@@ -405,92 +391,223 @@ pub(crate) fn identifier_continue(c: char) -> bool {
     identifier_start(c) || c.is_ascii_digit()
 }
 
-// Scan before deserializing. Container nesting and value counts are bounded even
-// for malformed documents. Quoted object keys are skipped when counting values.
-fn literal_shape(
+fn decode_json(
     input: &str,
     limits: Limits,
-    already_counted: usize,
-) -> Result<(usize, usize), JmesPathError> {
-    let mut chars = input.chars().peekable();
-    let mut nesting = 0usize;
-    let mut depth = 0;
-    let mut nodes = 0usize;
-    while let Some(c) = chars.next() {
-        match c {
-            '}' | ']' => {
-                nesting = nesting.saturating_sub(1);
-                continue;
-            }
-            '[' | '{' => {}
-            ':' | ',' | ' ' | '\t' | '\r' | '\n' => continue,
-            '"' => {
-                check_json_string(&mut chars, limits)?;
-                while chars.peek().is_some_and(|c| is_space(*c)) {
-                    chars.next();
-                }
-                if chars.peek() == Some(&':') {
-                    continue;
-                }
-            }
-            _ => {
-                while chars
-                    .peek()
-                    .is_some_and(|c| !is_space(*c) && !matches!(c, '[' | ']' | '{' | '}' | ':' | ',' | '"'))
-                {
-                    chars.next();
-                }
-            }
-        }
-        let level = nesting.saturating_add(1);
-        check(level, limits.ast_depth(), LimitKind::AstDepth)?;
-        depth = depth.max(level);
-        nodes = add(nodes, 1, limits.max_ast_nodes(), LimitKind::AstNodes)?;
-        add(
-            already_counted,
-            nodes,
-            limits.max_ast_nodes(),
-            LimitKind::AstNodes,
-        )?;
-        if matches!(c, '[' | '{') {
-            nesting = level;
-        }
+    previous_nodes: usize,
+) -> Result<Option<(Value, usize, usize)>, JmesPathError> {
+    let mut budget = LiteralBudget {
+        limits,
+        nodes: previous_nodes,
+        depth: 0,
+        bytes: 0,
+        error: None,
+    };
+    let mut deserializer = serde_json::Deserializer::from_str(input);
+    let result = LiteralSeed {
+        budget: &mut budget,
+        depth: 1,
     }
-    Ok((depth, nodes))
+    .deserialize(&mut deserializer)
+    .and_then(|value| deserializer.end().map(|()| value));
+    if let Some(error) = budget.error {
+        return Err(error);
+    }
+    match result {
+        Ok(value) => Ok(Some((value, budget.depth, budget.nodes - previous_nodes))),
+        Err(error) if error.to_string().starts_with("number out of range") => Err(number_out_of_range()),
+        Err(_) => Ok(None),
+    }
 }
 
-// The opening quote has already been consumed. This bounds string decoding
-// before serde_json allocates for a literal, including nested string values.
-fn check_json_string(
-    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+struct LiteralBudget {
     limits: Limits,
-) -> Result<(), JmesPathError> {
-    let mut bytes = 0;
-    while let Some(c) = chars.next() {
-        let width = match c {
-            '"' => break,
-            '\\' => match chars.next() {
-                Some('u') => {
-                    let mut code = 0;
-                    for _ in 0..4 {
-                        let Some(digit) = chars.peek().and_then(|c| c.to_digit(16)) else {
-                            break;
-                        };
-                        chars.next();
-                        code = code * 16 + digit;
-                    }
-                    match code {
-                        0..=0x7f => 1,
-                        0x80..=0x7ff | 0xd800..=0xdfff => 2,
-                        _ => 3,
-                    }
-                }
-                Some(escaped) => escaped.len_utf8(),
-                None => 0,
-            },
-            _ => c.len_utf8(),
-        };
-        bytes = add(bytes, width, limits.max_output_bytes(), LimitKind::OutputBytes)?;
+    nodes: usize,
+    depth: usize,
+    bytes: usize,
+    error: Option<JmesPathError>,
+}
+
+impl LiteralBudget {
+    fn record<T, E: de::Error>(&mut self, result: Result<T, JmesPathError>) -> Result<T, E> {
+        result.map_err(|error| {
+            let serde_error = E::custom(&error);
+            self.error = Some(error);
+            serde_error
+        })
     }
-    Ok(())
+
+    fn node<E: de::Error>(&mut self, depth: usize) -> Result<(), E> {
+        self.record(check(depth, self.limits.ast_depth(), LimitKind::AstDepth))?;
+        self.nodes = self.record(add(
+            self.nodes,
+            1,
+            self.limits.max_ast_nodes(),
+            LimitKind::AstNodes,
+        ))?;
+        self.depth = self.depth.max(depth);
+        Ok(())
+    }
+
+    fn charge<E: de::Error>(&mut self, bytes: usize) -> Result<(), E> {
+        self.bytes = self.record(add(
+            self.bytes,
+            bytes,
+            self.limits.max_output_bytes(),
+            LimitKind::OutputBytes,
+        ))?;
+        Ok(())
+    }
+
+    fn string<E: de::Error>(&mut self, value: &str, syntax: usize) -> Result<(), E> {
+        // serde_json's temporary decoding buffer is bounded by the query size.
+        // Check the decoded length before allocating a retained string or key.
+        let bytes = self.record(escaped_len(value.as_bytes(), self.limits.max_output_bytes()))?;
+        self.charge(bytes.saturating_add(syntax))
+    }
+}
+
+struct LiteralSeed<'a> {
+    budget: &'a mut LiteralBudget,
+    depth: usize,
+}
+
+impl<'de> DeserializeSeed<'de> for LiteralSeed<'_> {
+    type Value = Value;
+
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Value, D::Error> {
+        self.budget.node(self.depth)?;
+        deserializer.deserialize_any(self)
+    }
+}
+
+impl LiteralSeed<'_> {
+    fn number<E: de::Error>(self, value: Number) -> Result<Value, E> {
+        let bytes = self.budget.record(number_bytes(&value))?;
+        self.budget.charge(bytes)?;
+        Ok(Value::Number(value))
+    }
+}
+
+impl<'de> Visitor<'de> for LiteralSeed<'_> {
+    type Value = Value;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a JSON value")
+    }
+
+    fn visit_unit<E: de::Error>(self) -> Result<Value, E> {
+        self.budget.charge(4)?;
+        Ok(Value::Null)
+    }
+
+    fn visit_bool<E: de::Error>(self, value: bool) -> Result<Value, E> {
+        self.budget.charge(if value { 4 } else { 5 })?;
+        Ok(Value::Bool(value))
+    }
+
+    fn visit_i64<E: de::Error>(self, value: i64) -> Result<Value, E> {
+        self.number(value.into())
+    }
+
+    fn visit_u64<E: de::Error>(self, value: u64) -> Result<Value, E> {
+        self.number(value.into())
+    }
+
+    fn visit_f64<E: de::Error>(self, value: f64) -> Result<Value, E> {
+        let number = self
+            .budget
+            .record(Number::from_f64(value).ok_or_else(number_out_of_range))?;
+        self.number(number)
+    }
+
+    fn visit_str<E: de::Error>(self, value: &str) -> Result<Value, E> {
+        self.budget.string(value, 2)?;
+        Ok(Value::String(value.to_owned()))
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Value, A::Error> {
+        self.budget.charge(2)?;
+        let mut values = Vec::new();
+        while let Some(value) = seq.next_element_seed(LiteralSeed {
+            budget: self.budget,
+            depth: self.depth + 1,
+        })? {
+            self.budget.charge(usize::from(!values.is_empty()))?;
+            values.push(value);
+        }
+        Ok(Value::Array(values))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
+        let mut values = Map::new();
+        while let Some(key) = map.next_key_seed(LiteralKey(self.budget))? {
+            let Some(key) = key else {
+                let text: String = map.next_value()?;
+                let number = self
+                    .budget
+                    .record(FiniteNumber::parse_json(&text).ok_or_else(number_out_of_range))?;
+                return self.number(number);
+            };
+            self.budget.charge(if values.is_empty() { 2 } else { 1 })?;
+            let value = map.next_value_seed(LiteralSeed {
+                budget: self.budget,
+                depth: self.depth + 1,
+            })?;
+            values.insert(key, value);
+        }
+        if values.is_empty() {
+            self.budget.charge(2)?;
+        }
+        Ok(Value::Object(values))
+    }
+}
+
+struct LiteralKey<'a>(&'a mut LiteralBudget);
+
+impl<'de> DeserializeSeed<'de> for LiteralKey<'_> {
+    type Value = Option<String>;
+
+    fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
+        deserializer.deserialize_newtype_struct("JmesPathLiteralKey", self)
+    }
+}
+
+impl<'de> Visitor<'de> for LiteralKey<'_> {
+    type Value = Option<String>;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a JSON object key or serde_json's number marker")
+    }
+
+    fn visit_newtype_struct<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
+        // serde_json wraps actual object keys in a newtype when requested.
+        struct ObjectKey<'a>(&'a mut LiteralBudget);
+
+        impl Visitor<'_> for ObjectKey<'_> {
+            type Value = String;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a JSON object key")
+            }
+
+            fn visit_str<E: de::Error>(self, key: &str) -> Result<String, E> {
+                self.0.string(key, 3)?;
+                Ok(key.to_owned())
+            }
+        }
+
+        deserializer.deserialize_str(ObjectKey(self.0)).map(Some)
+    }
+
+    fn visit_borrowed_str<E: de::Error>(self, key: &'de str) -> Result<Self::Value, E> {
+        // The arbitrary_precision synthetic key forwards the newtype request
+        // to deserialize_any. Real object keys, including this spelling, use
+        // visit_newtype_struct above.
+        if key == "$serde_json::private::Number" {
+            Ok(None)
+        } else {
+            Err(E::custom("unexpected serde_json number marker"))
+        }
+    }
 }
