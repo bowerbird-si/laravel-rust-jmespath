@@ -28,7 +28,7 @@ count = 223
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
 # ---------------------------------------------------------------------------
@@ -38,32 +38,46 @@ verified = 2026-12-15
 [[ability]]
 id = "search.helper"
 upstream = "JmesPath\\search($expression, $data) / JmesPath\\Env::search($expression, $data)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "conformance/fixtures/expressions.json#expr-id-simple",
+]
 
 [[ability]]
 id = "runtime.ast"
 upstream = "JmesPath\\AstRuntime (parsed AST cache, bounded to 1024 entries by default)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/security_limits.rs::cache_capacity_clears_and_zero_disables_caching",
+  "crates/laravel-rust-jmespath-core/tests/security_limits.rs::concurrent_cache_access_shares_compiled_expressions",
+]
 
 [[ability]]
 id = "runtime.compiler"
 upstream = "JmesPath\\CompilerRuntime / TreeCompiler / JP_PHP_COMPILE / Env::createRuntime() / Env::cleanCompileDir()"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Rust compiles expressions directly to a typed in-memory AST in native code and never generates or loads source files from disk; cached evaluation is provided by Runtime and Expression::compile."
 
 [[ability]]
 id = "runtime.debug"
 upstream = "JmesPath\\DebugRuntime (tokens, AST, data, result and timing inspection)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::utils",
+  "conformance/fixtures/utils.json#debug-runtime-sections",
+]
 
 [[ability]]
 id = "cli.jp"
 upstream = "bin/jp.php CLI executable"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Ships as library crates for Rust and Laravel applications rather than a standalone jp.php CLI binary; programmatic debugging inspection is provided by DebugRuntime."
 
 # ---------------------------------------------------------------------------
 # Lexer, parser, and expression language
@@ -72,92 +86,181 @@ core = false
 [[ability]]
 id = "lexer.tokenize"
 upstream = "JmesPath\\Lexer::tokenize($input)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::lexer_and_parser",
+  "conformance/fixtures/lexer_parser.json#lexer-basic-path",
+  "conformance/fixtures/lexer_parser.json#lexer-operators",
+  "conformance/fixtures/lexer_parser.json#lexer-int64-overflow",
+]
 
 [[ability]]
 id = "parser.parse"
 upstream = "JmesPath\\Parser::parse($expression) / JmesPath\\SyntaxErrorException"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::lexer_and_parser",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/lexer_parser.json#parser-empty-expression",
+  "conformance/fixtures/lexer_parser.json#parser-unclosed-paren",
+]
 
 [[ability]]
 id = "expr.identifiers"
 upstream = "Identifiers, quoted identifiers with JSON escapes, subexpressions (.), current node (@)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-id-subexpr",
+  "conformance/fixtures/expressions.json#expr-id-quoted-unicode",
+]
 
 [[ability]]
 id = "expr.literals"
 upstream = "Raw string literals ('...'), JSON literals (`...`), legacy elided-quotes JSON literals"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-literal-raw-escaped-quote",
+  "conformance/fixtures/expressions.json#expr-literal-json-elided-quotes",
+]
 
 [[ability]]
 id = "expr.index"
 upstream = "Array indexing ([n], negative indices, out-of-bounds returning null)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-index-negative",
+  "conformance/fixtures/expressions.json#expr-index-oob-positive",
+]
 
 [[ability]]
 id = "expr.slice"
 upstream = "Array slicing ([start:stop:step], negative bounds/steps, zero-step error)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-slice-reverse",
+  "conformance/fixtures/expressions.json#expr-slice-step-zero-error",
+]
 
 [[ability]]
 id = "expr.projection.list"
 upstream = "List wildcard projections ([*]), nested projections, null omission"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-proj-list-nested",
+  "conformance/fixtures/expressions.json#expr-proj-list-null-omission",
+]
 
 [[ability]]
 id = "expr.projection.object"
 upstream = "Object wildcard projections (*), null omission"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-proj-object-values",
+  "conformance/fixtures/expressions.json#expr-proj-object-root",
+]
 
 [[ability]]
 id = "expr.flatten"
 upstream = "Flatten operator ([])"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-flatten-nested",
+  "conformance/fixtures/expressions.json#expr-flatten-double",
+]
 
 [[ability]]
 id = "expr.filter"
 upstream = "Filter projections ([?expr]) and comparators (==, !=, <, <=, >, >=)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-filter-eq",
+  "conformance/fixtures/expressions.json#expr-filter-rel-gte-lt-lte",
+]
 
 [[ability]]
 id = "expr.boolean"
 upstream = "Logical operators (||, &&, !) with short-circuit evaluation and JMESPath truthiness"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-bool-or-zero-truthy",
+  "conformance/fixtures/expressions.json#expr-bool-precedence",
+]
 
 [[ability]]
 id = "expr.pipe"
 upstream = "Pipe expressions (|) stopping projections"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-pipe-stop-projection",
+]
 
 [[ability]]
 id = "expr.multiselect"
 upstream = "Multiselect list ([a, b]) and multiselect hash ({k: v})"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+  "conformance/fixtures/expressions.json#expr-multiselect-list",
+  "conformance/fixtures/expressions.json#expr-multiselect-hash",
+]
 
 [[ability]]
 id = "expr.expref"
 upstream = "Expression references (&expr) capturing lexical scope"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::expressions",
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::let_expressions",
+  "conformance/fixtures/expressions.json#expr-expref-map",
+  "conformance/fixtures/let.json#let-expref-captures-scope",
+]
 
 [[ability]]
 id = "expr.let"
 upstream = "Lexical variable bindings (let $x = expr in body) and $var references (JEP-18)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::let_expressions",
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::php_letexpr",
+  "conformance/fixtures/let.json#let-nested-shadowing",
+  "conformance/fixtures/let.json#let-in-filter",
+]
 
 # ---------------------------------------------------------------------------
 # Built-in functions (FnDispatcher)
@@ -166,170 +269,309 @@ core = true
 [[ability]]
 id = "fn.abs"
 upstream = "FnDispatcher: abs($number)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-abs-negative-int",
+  "conformance/fixtures/functions.json#fn-abs-negative-float",
+]
 
 [[ability]]
 id = "fn.avg"
 upstream = "FnDispatcher: avg($elements)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-avg-numbers",
+  "conformance/fixtures/functions.json#fn-avg-empty",
+]
 
 [[ability]]
 id = "fn.ceil"
 upstream = "FnDispatcher: ceil($number)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-ceil-positive",
+  "conformance/fixtures/functions.json#fn-ceil-negative",
+]
 
 [[ability]]
 id = "fn.contains"
 upstream = "FnDispatcher: contains($subject, $search)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-contains-string-true",
+  "conformance/fixtures/functions.json#fn-contains-array-json-equality",
+]
 
 [[ability]]
 id = "fn.ends_with"
 upstream = "FnDispatcher: ends_with($subject, $suffix)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-ends-with-true",
+  "conformance/fixtures/functions.json#fn-ends-with-empty",
+]
 
 [[ability]]
 id = "fn.floor"
 upstream = "FnDispatcher: floor($number)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-floor-positive",
+  "conformance/fixtures/functions.json#fn-floor-negative",
+]
 
 [[ability]]
 id = "fn.not_null"
 upstream = "FnDispatcher: not_null($arg1, ...)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-not-null-picks-first",
+  "conformance/fixtures/functions.json#fn-not-null-arity-error",
+]
 
 [[ability]]
 id = "fn.join"
 upstream = "FnDispatcher: join($glue, $list)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-join-strings",
+  "conformance/fixtures/functions.json#fn-join-empty",
+]
 
 [[ability]]
 id = "fn.keys"
 upstream = "FnDispatcher: keys($obj)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-keys-object",
+  "conformance/fixtures/functions.json#fn-keys-empty-object",
+]
 
 [[ability]]
 id = "fn.length"
 upstream = "FnDispatcher: length($subject)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-length-utf8-string",
+  "conformance/fixtures/functions.json#fn-length-object",
+]
 
 [[ability]]
 id = "fn.max"
 upstream = "FnDispatcher: max($collection)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-max-numbers",
+  "conformance/fixtures/functions.json#fn-max-strings-codepoint",
+]
 
 [[ability]]
 id = "fn.max_by"
 upstream = "FnDispatcher: max_by($elements, &expr)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-max-by-numbers",
+  "conformance/fixtures/functions.json#fn-max-by-strings-codepoint",
+]
 
 [[ability]]
 id = "fn.min"
 upstream = "FnDispatcher: min($collection)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-min-numbers",
+  "conformance/fixtures/functions.json#fn-min-strings-codepoint",
+]
 
 [[ability]]
 id = "fn.min_by"
 upstream = "FnDispatcher: min_by($elements, &expr)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-min-by-tie-first",
+  "conformance/fixtures/functions.json#fn-min-by-empty",
+]
 
 [[ability]]
 id = "fn.reverse"
 upstream = "FnDispatcher: reverse($argument)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-reverse-array",
+  "conformance/fixtures/functions.json#fn-reverse-utf8-string",
+]
 
 [[ability]]
 id = "fn.sum"
 upstream = "FnDispatcher: sum($list)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-sum-numbers",
+  "conformance/fixtures/functions.json#fn-sum-empty",
+]
 
 [[ability]]
 id = "fn.sort"
 upstream = "FnDispatcher: sort($list)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-sort-numbers",
+  "conformance/fixtures/functions.json#fn-sort-strings-codepoint",
+]
 
 [[ability]]
 id = "fn.sort_by"
 upstream = "FnDispatcher: sort_by($elements, &expr)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-sort-by-stable",
+  "conformance/fixtures/functions.json#fn-sort-by-floats",
+]
 
 [[ability]]
 id = "fn.starts_with"
 upstream = "FnDispatcher: starts_with($subject, $prefix)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-starts-with-true",
+  "conformance/fixtures/functions.json#fn-starts-with-empty",
+]
 
 [[ability]]
 id = "fn.type"
 upstream = "FnDispatcher: type($subject)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-type-all",
+]
 
 [[ability]]
 id = "fn.to_string"
 upstream = "FnDispatcher: to_string($arg)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-to-string-string",
+  "conformance/fixtures/functions.json#fn-to-string-object",
+]
 
 [[ability]]
 id = "fn.to_number"
 upstream = "FnDispatcher: to_number($arg)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-to-number-exp-str",
+  "conformance/fixtures/functions.json#fn-to-number-invalid-leading-zero",
+]
 
 [[ability]]
 id = "fn.values"
 upstream = "FnDispatcher: values($obj)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-values-object",
+  "conformance/fixtures/functions.json#fn-values-invalid-type",
+]
 
 [[ability]]
 id = "fn.merge"
 upstream = "FnDispatcher: merge($obj1, ...)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-merge-objects",
+  "conformance/fixtures/functions.json#fn-merge-three",
+]
 
 [[ability]]
 id = "fn.to_array"
 upstream = "FnDispatcher: to_array($arg)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-to-array-scalar",
+  "conformance/fixtures/functions.json#fn-to-array-array",
+]
 
 [[ability]]
 id = "fn.map"
 upstream = "FnDispatcher: map(&expr, $elements)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-map-field",
+  "conformance/fixtures/functions.json#fn-map-invalid-second-arg",
+]
 
 [[ability]]
 id = "fn.custom_dispatcher"
 upstream = "Custom function dispatcher passed to AstRuntime / TreeInterpreter"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/custom_functions.rs::registered_function_is_available_in_runtime_and_debug_report",
+  "crates/laravel-rust-jmespath-core/tests/custom_functions.rs::registry_rejects_illegal_identifiers_and_propagates_callback_errors",
+]
 
 [[ability]]
 id = "fn.errors"
 upstream = "Unknown function, invalid arity, invalid argument type, and sequence type mismatch errors"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::functions",
+  "conformance/fixtures/functions.json#fn-unknown-error",
+  "conformance/fixtures/functions.json#fn-arity-too-many",
+  "conformance/fixtures/functions.json#fn-max-mixed-error",
+]
 
 # ---------------------------------------------------------------------------
 # Utilities (Utils)
@@ -338,23 +580,42 @@ core = true
 [[ability]]
 id = "utils.type_and_truthiness"
 upstream = "JmesPath\\Utils::type(), isTruthy(), isArray(), isObject()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::utils",
+  "conformance/fixtures/utils.json#utils-type-string",
+  "conformance/fixtures/utils.json#utils-truthy-zero",
+]
 
 [[ability]]
 id = "utils.equality"
 upstream = "JmesPath\\Utils::isEqual() JSON-semantic equality"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::utils",
+  "conformance/fixtures/utils.json#utils-equal-int-float",
+  "conformance/fixtures/utils.json#utils-equal-object-key-order",
+]
 
 [[ability]]
 id = "utils.slice"
 upstream = "JmesPath\\Utils::slice() direct array and UTF-8 string slicing helper"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/conformance.rs::utils",
+  "conformance/fixtures/utils.json#utils-slice-array-reverse",
+  "conformance/fixtures/utils.json#utils-slice-string-utf8",
+]
 
 [[ability]]
 id = "utils.empty_container_distinction"
 upstream = "PHP associative-array conflation of empty [] and {} (isObject([]), isEqual([], {}), values([]), merge([], []))"
-status = "planned"
+status = "diverged"
 core = false
+reason = "JSON distinguishes empty arrays ([]) from empty objects ({}), matching serde_json::Value and the official jmespath/jmespath.test suite: is_object([]) is false, [] != {}, and values()/merge() require JSON objects."
+tests = [
+  "crates/laravel-rust-jmespath-core/tests/compliance.rs::jmespath_test",
+]

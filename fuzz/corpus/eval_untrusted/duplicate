@@ -1,0 +1,2 @@
+let $x = label in let $x = join('',[$x,$x]) in let $x = [$x,$x] in merge({a:$x}, {b:map(&reverse(@),$x)})
+{"label":"unicode ☃"}

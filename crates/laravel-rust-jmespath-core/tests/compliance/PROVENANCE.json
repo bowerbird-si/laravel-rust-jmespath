@@ -1,0 +1,92 @@
+{
+  "suites": [
+    {
+      "name": "jmespath/jmespath.test",
+      "url": "https://github.com/jmespath/jmespath.test",
+      "commit": "53abcc37901891cf4308fcd910eab287416c4609",
+      "commit_date": "2022-05-25T21:45:18Z",
+      "retrieved": "2026-12-15",
+      "license": "MIT",
+      "notes": "Official JMESPath specification compliance suite (benchmarks.json excluded); test-only, not included in published crates.",
+      "total_cases": 892,
+      "files": {
+        "basic.json": {
+          "sha256": "e02b094b3de1707a851244e532ced95f128ec4fb815105773d46d9f9cc2ff0b1",
+          "cases": 18
+        },
+        "boolean.json": {
+          "sha256": "46066f0fc2b11ddf2595431d7a3b2f2e78951d955ea576a5bca417ddd67603c8",
+          "cases": 60
+        },
+        "current.json": {
+          "sha256": "77bf364258f5fefa80a74a185ff8f926a7d68f911e36bb0b6b4bf2f204c536d0",
+          "cases": 3
+        },
+        "escape.json": {
+          "sha256": "55b09670b206d2fa89779dd02b5d187812855b109b697224e51f5ed0dd8289d6",
+          "cases": 8
+        },
+        "filters.json": {
+          "sha256": "f3f8335a45a2eec42cc1990f8fdd141f6042239ee7d21257dcdc9a45ba2d79dc",
+          "cases": 88
+        },
+        "functions.json": {
+          "sha256": "ddd72be78d426c6f8e3f3e3ef91cf4757280f3e335706f212401a93882ba46f4",
+          "cases": 175
+        },
+        "identifiers.json": {
+          "sha256": "370731bfb3fa63bba058935bdae43c5fb5db7a71200c49a7ed7387f23201beaf",
+          "cases": 125
+        },
+        "indices.json": {
+          "sha256": "0d534b29a2dbe0446325276e2ac24122b3a497e28bf49db32fc04651ff46e0f8",
+          "cases": 59
+        },
+        "literal.json": {
+          "sha256": "25c7454b9f10990f840b815ae5a9c6de8164046eaa1d405050b3cd619ff47669",
+          "cases": 41
+        },
+        "multiselect.json": {
+          "sha256": "96b4d0f9be202c207d1689942592675462992dba0c6bcdffefcfb04bc32ef1c9",
+          "cases": 53
+        },
+        "pipe.json": {
+          "sha256": "5cc702a91520055bb0c22307d4e3ab496a4d01dca6220eef3533eacb335c1823",
+          "cases": 17
+        },
+        "slice.json": {
+          "sha256": "423a616e9f54fdf616e7d2e41a2567e46117fb7cdbce8c4ef86d22512ad2dd19",
+          "cases": 41
+        },
+        "syntax.json": {
+          "sha256": "501712ded6da60cc18ed99316cbac1c66b389f9d285f2f96bef4afff4a43e43b",
+          "cases": 135
+        },
+        "unicode.json": {
+          "sha256": "5a341b0faca2c9151d7ca0cd281c679cd37a399acda700198401454add0d8f86",
+          "cases": 4
+        },
+        "wildcard.json": {
+          "sha256": "32b2a981b3e380a65a73d4145d4093c684133e697c694ac65e1621b87a852cd7",
+          "cases": 65
+        }
+      }
+    },
+    {
+      "name": "mtdowling/jmespath.php",
+      "url": "https://github.com/jmespath/jmespath.php",
+      "version": "2.11.0",
+      "commit": "eba15fffa2c76e272a41428548a0166d3075c35a",
+      "retrieved": "2026-12-15",
+      "license": "MIT",
+      "notes": "JEP-18 let-expression compliance suite shipped by mtdowling/jmespath.php 2.11.0; test-only, not included in published crates.",
+      "total_cases": 117,
+      "files": {
+        "letexpr.json": {
+          "sha256": "bddeee4e02fb00e0f12361d7e9e98636efca0287692bda6cd5f49702574fc2aa",
+          "cases": 117
+        }
+      }
+    }
+  ]
+}

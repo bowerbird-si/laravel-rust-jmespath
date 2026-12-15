@@ -1,0 +1,23 @@
+[package]
+name = "laravel-rust-jmespath-core"
+description = "Rust port of mtdowling/jmespath.php: framework-free JMESPath query parser and evaluator. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-jmespath-core"
+readme = "README.md"
+keywords = ["laravel", "jmespath", "json", "jmespath-php", "mtdowling"]
+categories = ["parser-implementations", "data-structures"]
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

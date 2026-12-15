@@ -28,3 +28,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+jmespath/jmespath.test (test-only compliance suite, not shipped in published crates)
+https://github.com/jmespath/jmespath.test
+Commit: 53abcc37901891cf4308fcd910eab287416c4609
+Licence: MIT (JMESPath project compliance suite; provenance recorded in
+crates/laravel-rust-jmespath-core/tests/compliance/PROVENANCE.json)

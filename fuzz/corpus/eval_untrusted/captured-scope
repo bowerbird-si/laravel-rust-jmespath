@@ -1,0 +1,2 @@
+map(&map(f, `[0]`), items[*].{f: let $i = id in &$i})
+{"items":[{"id":2},{"id":1}]}

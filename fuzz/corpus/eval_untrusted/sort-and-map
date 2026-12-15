@@ -1,0 +1,2 @@
+let $prefix = 'v' in map(&join('-', [$prefix, to_string(id)]), sort_by(items, &id))
+{"items":[{"id":2},{"id":1},{"id":1}]}

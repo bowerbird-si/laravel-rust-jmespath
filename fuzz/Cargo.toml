@@ -1,0 +1,27 @@
+[package]
+name = "laravel-rust-jmespath-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-jmespath-core = { path = "../crates/laravel-rust-jmespath-core" }
+serde_json = "1.0.157"
+
+[[bin]]
+name = "parse_expression"
+path = "fuzz_targets/parse_expression.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "eval_untrusted"
+path = "fuzz_targets/eval_untrusted.rs"
+test = false
+doc = false
+bench = false
