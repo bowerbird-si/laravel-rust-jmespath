@@ -1,7 +1,7 @@
 # laravel-rust-jmespath
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-jmespath/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-jmespath/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-jmespath/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20223%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-jmespath/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-jmespath/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-jmespath?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-jmespath) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-jmespath?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-jmespath) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20223%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`mtdowling/jmespath.php`](https://github.com/jmespath/jmespath.php): JMESPath query parser and evaluator for JSON documents.
@@ -9,13 +9,11 @@ Rust port of [`mtdowling/jmespath.php`](https://github.com/jmespath/jmespath.php
 It produces the same query results as the PHP package on Laravel for Rust, tested against 223 fixtures
 that PHP itself generates and the 892-case official `jmespath/jmespath.test` compliance suite.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-jmespath = { git = "https://github.com/bowerbird-si/laravel-rust-jmespath" }
+laravel-rust-jmespath = "0.1"
 ```
 
 ```rust

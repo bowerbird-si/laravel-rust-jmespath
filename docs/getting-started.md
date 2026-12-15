@@ -12,13 +12,13 @@ Install `laravel-rust-jmespath` or its framework-free core crate, run your first
 Add the Laravel adapter crate:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-jmespath laravel-rust-jmespath
+cargo add laravel-rust-jmespath@0.1
 ```
 
 Or add the framework-free core crate directly:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-jmespath laravel-rust-jmespath-core
+cargo add laravel-rust-jmespath-core@0.1
 ```
 
 ## Minimal standalone example
