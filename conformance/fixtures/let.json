@@ -1,0 +1,334 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "mtdowling/jmespath.php": "2.11.0",
+            "symfony/polyfill-mbstring": "v1.44.1"
+        }
+    },
+    "group": "let",
+    "cases": [
+        {
+            "id": "let-basic-binding",
+            "fn": "search",
+            "expression": "let $x = foo in $x",
+            "data": {
+                "foo": "bar"
+            },
+            "out": {
+                "ok": true,
+                "result": "bar"
+            }
+        },
+        {
+            "id": "let-multiple-bindings",
+            "fn": "search",
+            "expression": "let $a = x, $b = y in [$a, $b]",
+            "data": {
+                "x": 1,
+                "y": 2
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    1,
+                    2
+                ]
+            }
+        },
+        {
+            "id": "let-nested-shadowing",
+            "fn": "search",
+            "expression": "let $x = a in let $x = b in $x",
+            "data": {
+                "a": 1,
+                "b": 2
+            },
+            "out": {
+                "ok": true,
+                "result": 2
+            }
+        },
+        {
+            "id": "let-outer-scope-preserved",
+            "fn": "search",
+            "expression": "let $x = a in [let $x = b in $x, $x]",
+            "data": {
+                "a": 1,
+                "b": 2
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    2,
+                    1
+                ]
+            }
+        },
+        {
+            "id": "let-binding-uses-outer-var",
+            "fn": "search",
+            "expression": "let $a = x in let $b = [$a, y] in $b",
+            "data": {
+                "x": 10,
+                "y": 20
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    10,
+                    20
+                ]
+            }
+        },
+        {
+            "id": "let-parallel-bindings-no-self-ref",
+            "fn": "search",
+            "expression": "let $x = a in let $x = b, $y = $x in [$x, $y]",
+            "data": {
+                "a": 1,
+                "b": 2
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    2,
+                    1
+                ]
+            }
+        },
+        {
+            "id": "let-in-filter",
+            "fn": "search",
+            "expression": "let $target = want in items[?tag == $target].name",
+            "data": {
+                "want": "red",
+                "items": [
+                    {
+                        "name": "a",
+                        "tag": "red"
+                    },
+                    {
+                        "name": "b",
+                        "tag": "blue"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "a"
+                ]
+            }
+        },
+        {
+            "id": "let-in-projection-multiselect",
+            "fn": "search",
+            "expression": "let $env = env in hosts[*].{host: name, env: $env}",
+            "data": {
+                "env": "prod",
+                "hosts": [
+                    {
+                        "name": "h1"
+                    },
+                    {
+                        "name": "h2"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    {
+                        "host": "h1",
+                        "env": "prod"
+                    },
+                    {
+                        "host": "h2",
+                        "env": "prod"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "let-in-pipe",
+            "fn": "search",
+            "expression": "let $prefix = prefix in items[*] | map(&join('', [$prefix, @]), @)",
+            "data": {
+                "prefix": "v-",
+                "items": [
+                    "a",
+                    "b"
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "v-a",
+                    "v-b"
+                ]
+            }
+        },
+        {
+            "id": "let-expref-captures-scope",
+            "fn": "search",
+            "expression": "let $k = key in map(&[$k, @], items)",
+            "data": {
+                "key": "id",
+                "items": [
+                    1,
+                    2
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    [
+                        "id",
+                        1
+                    ],
+                    [
+                        "id",
+                        2
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "let-field-named-let",
+            "fn": "search",
+            "expression": "let",
+            "data": {
+                "let": "field-val"
+            },
+            "out": {
+                "ok": true,
+                "result": "field-val"
+            }
+        },
+        {
+            "id": "let-field-named-let-subexpr",
+            "fn": "search",
+            "expression": "a.let.in",
+            "data": {
+                "a": {
+                    "let": {
+                        "in": "nested"
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": "nested"
+            }
+        },
+        {
+            "id": "let-var-subexpr-and-index",
+            "fn": "search",
+            "expression": "let $cfg = config in $cfg.ports[1]",
+            "data": {
+                "config": {
+                    "ports": [
+                        80,
+                        443
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": 443
+            }
+        },
+        {
+            "id": "let-undefined-var-error",
+            "fn": "search",
+            "expression": "$missing",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Undefined variable: $missing"
+            }
+        },
+        {
+            "id": "let-out-of-scope-var-error",
+            "fn": "search",
+            "expression": "(let $x = a in $x) | $x",
+            "data": {
+                "a": 1
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Undefined variable: $x"
+            }
+        },
+        {
+            "id": "let-after-dot-syntax-error",
+            "fn": "search",
+            "expression": "a.let $x = b in $x",
+            "data": {
+                "a": {
+                    "b": 1
+                }
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 2\na.let $x = b in $x\n  ^\nA let expression is not allowed after a dot"
+            }
+        },
+        {
+            "id": "let-missing-in-syntax-error",
+            "fn": "search",
+            "expression": "let $x = a $x",
+            "data": {
+                "a": 1
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 11\nlet $x = a $x\n           ^\nExpected \"in\" after the let bindings"
+            }
+        },
+        {
+            "id": "let-missing-assign-syntax-error",
+            "fn": "search",
+            "expression": "let $x a in $x",
+            "data": {
+                "a": 1
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 7\nlet $x a in $x\n       ^\nExpected one of the following: assign; found identifier \"a\""
+            }
+        },
+        {
+            "id": "let-invalid-var-syntax-error",
+            "fn": "search",
+            "expression": "let $1 = a in $1",
+            "data": {
+                "a": 1
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 4\nlet $1 = a in $1\n    ^\nDid not reach the end of the token stream"
+            }
+        },
+        {
+            "id": "let-bare-dollar-syntax-error",
+            "fn": "search",
+            "expression": "$",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 0\n$\n^\nUnexpected \"unknown\" token (nud_unknown). Expected one of the following tokens: \"identifier\", \"quoted_identifier\", \"variable\", \"current\", \"literal\", \"expref\", \"not\", \"lparen\", \"lbrace\", \"flatten\", \"filter\", \"star\", \"lbracket\""
+            }
+        }
+    ]
+}

@@ -1,0 +1,106 @@
+{
+    "group": "lexer_parser",
+    "cases": [
+        {
+            "id": "lexer-basic-path",
+            "fn": "tokenize",
+            "expression": "foo.bar[0]"
+        },
+        {
+            "id": "lexer-operators",
+            "fn": "tokenize",
+            "expression": "a == `1` && b != `2` || !c <= `3` && d >= `4` | e"
+        },
+        {
+            "id": "lexer-brackets-and-filter",
+            "fn": "tokenize",
+            "expression": "items[][?x > `0`][0:5:2]"
+        },
+        {
+            "id": "lexer-let-and-var",
+            "fn": "tokenize",
+            "expression": "let $x = a.b in $x"
+        },
+        {
+            "id": "lexer-literals-and-quoted",
+            "fn": "tokenize",
+            "expression": "\"a.b\" 'raw\\'str' `{\"k\": 1}`"
+        },
+        {
+            "id": "lexer-unknown-and-unclosed",
+            "fn": "tokenize",
+            "expression": "$1 'unclosed"
+        },
+        {
+            "id": "lexer-int64-overflow",
+            "fn": "tokenize",
+            "expression": "[9223372036854775808]"
+        },
+        {
+            "id": "parser-empty-expression",
+            "fn": "search",
+            "expression": "",
+            "data": {}
+        },
+        {
+            "id": "parser-trailing-token",
+            "fn": "search",
+            "expression": "foo bar",
+            "data": {}
+        },
+        {
+            "id": "parser-unclosed-paren",
+            "fn": "search",
+            "expression": "(foo",
+            "data": {}
+        },
+        {
+            "id": "parser-unclosed-filter",
+            "fn": "search",
+            "expression": "foo[?a == `1`",
+            "data": {}
+        },
+        {
+            "id": "parser-invalid-fn-name",
+            "fn": "search",
+            "expression": "\"foo\"()",
+            "data": {}
+        },
+        {
+            "id": "parser-too-many-slice-colons",
+            "fn": "search",
+            "expression": "[1:2:3:4]",
+            "data": []
+        },
+        {
+            "id": "parser-trailing-dot",
+            "fn": "search",
+            "expression": "foo.",
+            "data": {}
+        },
+        {
+            "id": "parser-trailing-comma-multiselect",
+            "fn": "search",
+            "expression": "[a, ]",
+            "data": {}
+        },
+        {
+            "id": "parser-empty-multiselect-hash",
+            "fn": "search",
+            "expression": "{}",
+            "data": {}
+        },
+        {
+            "id": "parser-invalid-unicode-escape",
+            "fn": "search",
+            "expression": "\"\\u\"",
+            "data": {}
+        },
+        {
+            "id": "parser-lone-minus-index",
+            "fn": "search",
+            "expression": "[-]",
+            "data": []
+        }
+    ]
+}

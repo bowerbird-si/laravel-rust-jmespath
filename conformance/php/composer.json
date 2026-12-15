@@ -8,6 +8,7 @@
         "mtdowling/jmespath.php": "2.11.0"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {}
     }
 }

@@ -1,0 +1,517 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "mtdowling/jmespath.php": "2.11.0",
+            "symfony/polyfill-mbstring": "v1.44.1"
+        }
+    },
+    "group": "lexer_parser",
+    "cases": [
+        {
+            "id": "lexer-basic-path",
+            "fn": "tokenize",
+            "expression": "foo.bar[0]",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "identifier",
+                        "value": "foo",
+                        "pos": 0
+                    },
+                    {
+                        "type": "dot",
+                        "pos": 3,
+                        "value": "."
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "bar",
+                        "pos": 4
+                    },
+                    {
+                        "type": "lbracket",
+                        "pos": 7,
+                        "value": "["
+                    },
+                    {
+                        "type": "number",
+                        "value": 0,
+                        "pos": 8
+                    },
+                    {
+                        "type": "rbracket",
+                        "pos": 9,
+                        "value": "]"
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 10,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-operators",
+            "fn": "tokenize",
+            "expression": "a == `1` && b != `2` || !c <= `3` && d >= `4` | e",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "identifier",
+                        "value": "a",
+                        "pos": 0
+                    },
+                    {
+                        "type": "comparator",
+                        "pos": 3,
+                        "value": "=="
+                    },
+                    {
+                        "type": "literal",
+                        "value": 1,
+                        "pos": 5
+                    },
+                    {
+                        "type": "and",
+                        "pos": 10,
+                        "value": "&&"
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "b",
+                        "pos": 12
+                    },
+                    {
+                        "type": "comparator",
+                        "pos": 15,
+                        "value": "!="
+                    },
+                    {
+                        "type": "literal",
+                        "value": 2,
+                        "pos": 17
+                    },
+                    {
+                        "type": "or",
+                        "pos": 22,
+                        "value": "||"
+                    },
+                    {
+                        "type": "not",
+                        "pos": 24,
+                        "value": "!"
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "c",
+                        "pos": 25
+                    },
+                    {
+                        "type": "comparator",
+                        "pos": 28,
+                        "value": "<="
+                    },
+                    {
+                        "type": "literal",
+                        "value": 3,
+                        "pos": 30
+                    },
+                    {
+                        "type": "and",
+                        "pos": 35,
+                        "value": "&&"
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "d",
+                        "pos": 37
+                    },
+                    {
+                        "type": "comparator",
+                        "pos": 40,
+                        "value": ">="
+                    },
+                    {
+                        "type": "literal",
+                        "value": 4,
+                        "pos": 42
+                    },
+                    {
+                        "type": "pipe",
+                        "pos": 46,
+                        "value": "|"
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "e",
+                        "pos": 48
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 49,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-brackets-and-filter",
+            "fn": "tokenize",
+            "expression": "items[][?x > `0`][0:5:2]",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "identifier",
+                        "value": "items",
+                        "pos": 0
+                    },
+                    {
+                        "type": "flatten",
+                        "pos": 5,
+                        "value": "[]"
+                    },
+                    {
+                        "type": "filter",
+                        "pos": 7,
+                        "value": "[?"
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "x",
+                        "pos": 9
+                    },
+                    {
+                        "type": "comparator",
+                        "pos": 11,
+                        "value": ">"
+                    },
+                    {
+                        "type": "literal",
+                        "value": 0,
+                        "pos": 13
+                    },
+                    {
+                        "type": "rbracket",
+                        "pos": 16,
+                        "value": "]"
+                    },
+                    {
+                        "type": "lbracket",
+                        "pos": 17,
+                        "value": "["
+                    },
+                    {
+                        "type": "number",
+                        "value": 0,
+                        "pos": 18
+                    },
+                    {
+                        "type": "colon",
+                        "pos": 19,
+                        "value": ":"
+                    },
+                    {
+                        "type": "number",
+                        "value": 5,
+                        "pos": 20
+                    },
+                    {
+                        "type": "colon",
+                        "pos": 21,
+                        "value": ":"
+                    },
+                    {
+                        "type": "number",
+                        "value": 2,
+                        "pos": 22
+                    },
+                    {
+                        "type": "rbracket",
+                        "pos": 23,
+                        "value": "]"
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 24,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-let-and-var",
+            "fn": "tokenize",
+            "expression": "let $x = a.b in $x",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "identifier",
+                        "value": "let",
+                        "pos": 0
+                    },
+                    {
+                        "type": "variable",
+                        "value": "x",
+                        "pos": 4
+                    },
+                    {
+                        "type": "assign",
+                        "pos": 7,
+                        "value": "="
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "a",
+                        "pos": 9
+                    },
+                    {
+                        "type": "dot",
+                        "pos": 10,
+                        "value": "."
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "b",
+                        "pos": 11
+                    },
+                    {
+                        "type": "identifier",
+                        "value": "in",
+                        "pos": 13
+                    },
+                    {
+                        "type": "variable",
+                        "value": "x",
+                        "pos": 16
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 18,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-literals-and-quoted",
+            "fn": "tokenize",
+            "expression": "\"a.b\" 'raw\\'str' `{\"k\": 1}`",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "quoted_identifier",
+                        "value": "a.b",
+                        "pos": 0
+                    },
+                    {
+                        "type": "literal",
+                        "value": "raw'str",
+                        "pos": 6
+                    },
+                    {
+                        "type": "literal",
+                        "value": {
+                            "k": 1
+                        },
+                        "pos": 17
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 27,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-unknown-and-unclosed",
+            "fn": "tokenize",
+            "expression": "$1 'unclosed",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "unknown",
+                        "value": "$",
+                        "pos": 0
+                    },
+                    {
+                        "type": "number",
+                        "value": 1,
+                        "pos": 1
+                    },
+                    {
+                        "type": "unknown",
+                        "value": "unclosed",
+                        "pos": 3
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 12,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "lexer-int64-overflow",
+            "fn": "tokenize",
+            "expression": "[9223372036854775808]",
+            "out": {
+                "ok": true,
+                "tokens": [
+                    {
+                        "type": "lbracket",
+                        "pos": 0,
+                        "value": "["
+                    },
+                    {
+                        "type": "unknown",
+                        "value": "9223372036854775808",
+                        "pos": 1
+                    },
+                    {
+                        "type": "rbracket",
+                        "pos": 20,
+                        "value": "]"
+                    },
+                    {
+                        "type": "eof",
+                        "pos": 21,
+                        "value": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "parser-empty-expression",
+            "fn": "search",
+            "expression": "",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 0\n\n^\nUnexpected \"eof\" token (nud_eof). Expected one of the following tokens: \"identifier\", \"quoted_identifier\", \"variable\", \"current\", \"literal\", \"expref\", \"not\", \"lparen\", \"lbrace\", \"flatten\", \"filter\", \"star\", \"lbracket\""
+            }
+        },
+        {
+            "id": "parser-trailing-token",
+            "fn": "search",
+            "expression": "foo bar",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 4\nfoo bar\n    ^\nDid not reach the end of the token stream"
+            }
+        },
+        {
+            "id": "parser-unclosed-paren",
+            "fn": "search",
+            "expression": "(foo",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 4\n(foo\n    ^\nUnclosed `(`"
+            }
+        },
+        {
+            "id": "parser-unclosed-filter",
+            "fn": "search",
+            "expression": "foo[?a == `1`",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 13\nfoo[?a == `1`\n             ^\nExpected a closing rbracket for the filter"
+            }
+        },
+        {
+            "id": "parser-invalid-fn-name",
+            "fn": "search",
+            "expression": "\"foo\"()",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 5\n\"foo\"()\n     ^\nToken 1 not allowed to be lparen"
+            }
+        },
+        {
+            "id": "parser-too-many-slice-colons",
+            "fn": "search",
+            "expression": "[1:2:3:4]",
+            "data": [],
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 9\n[1:2:3:4]\n         ^\nInvalid array slice syntax: too many colons"
+            }
+        },
+        {
+            "id": "parser-trailing-dot",
+            "fn": "search",
+            "expression": "foo.",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 4\nfoo.\n    ^\nExpected one of the following: identifier, quoted_identifier, star, lbrace, lbracket, filter; found eof \"\""
+            }
+        },
+        {
+            "id": "parser-trailing-comma-multiselect",
+            "fn": "search",
+            "expression": "[a, ]",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 4\n[a, ]\n    ^\nToken 3 not allowed to be rbracket"
+            }
+        },
+        {
+            "id": "parser-empty-multiselect-hash",
+            "fn": "search",
+            "expression": "{}",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 1\n{}\n ^\nExpected one of the following: quoted_identifier, identifier; found rbrace \"}\""
+            }
+        },
+        {
+            "id": "parser-invalid-unicode-escape",
+            "fn": "search",
+            "expression": "\"\\u\"",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 0\n\"\\u\"\n^\nUnexpected \"unknown\" token (nud_unknown). Expected one of the following tokens: \"identifier\", \"quoted_identifier\", \"variable\", \"current\", \"literal\", \"expref\", \"not\", \"lparen\", \"lbrace\", \"flatten\", \"filter\", \"star\", \"lbracket\""
+            }
+        },
+        {
+            "id": "parser-lone-minus-index",
+            "fn": "search",
+            "expression": "[-]",
+            "data": [],
+            "out": {
+                "ok": false,
+                "error_kind": "syntax",
+                "error_message": "Syntax error at character 1\n[-]\n ^\nUnexpected \"unknown\" token (nud_unknown). Expected one of the following tokens: \"identifier\", \"quoted_identifier\", \"variable\", \"current\", \"literal\", \"expref\", \"not\", \"lparen\", \"lbrace\", \"flatten\", \"filter\", \"star\", \"lbracket\""
+            }
+        }
+    ]
+}

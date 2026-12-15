@@ -1,0 +1,271 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "mtdowling/jmespath.php": "2.11.0",
+            "symfony/polyfill-mbstring": "v1.44.1"
+        }
+    },
+    "group": "utils",
+    "cases": [
+        {
+            "id": "utils-type-string",
+            "fn": "type",
+            "value": "abc",
+            "out": {
+                "ok": true,
+                "type": "string"
+            }
+        },
+        {
+            "id": "utils-type-number-int",
+            "fn": "type",
+            "value": 10,
+            "out": {
+                "ok": true,
+                "type": "number"
+            }
+        },
+        {
+            "id": "utils-type-number-float",
+            "fn": "type",
+            "value": 1.5,
+            "out": {
+                "ok": true,
+                "type": "number"
+            }
+        },
+        {
+            "id": "utils-type-boolean",
+            "fn": "type",
+            "value": false,
+            "out": {
+                "ok": true,
+                "type": "boolean"
+            }
+        },
+        {
+            "id": "utils-type-null",
+            "fn": "type",
+            "value": null,
+            "out": {
+                "ok": true,
+                "type": "null"
+            }
+        },
+        {
+            "id": "utils-type-array",
+            "fn": "type",
+            "value": [
+                1,
+                2
+            ],
+            "out": {
+                "ok": true,
+                "type": "array"
+            }
+        },
+        {
+            "id": "utils-type-object",
+            "fn": "type",
+            "value": {
+                "a": 1
+            },
+            "out": {
+                "ok": true,
+                "type": "object"
+            }
+        },
+        {
+            "id": "utils-truthy-zero",
+            "fn": "is_truthy",
+            "value": 0,
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "utils-truthy-zero-float",
+            "fn": "is_truthy",
+            "value": 0.0,
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "utils-truthy-zero-str",
+            "fn": "is_truthy",
+            "value": "0",
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "utils-truthy-empty-str",
+            "fn": "is_truthy",
+            "value": "",
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-truthy-empty-array",
+            "fn": "is_truthy",
+            "value": [],
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-truthy-empty-object",
+            "fn": "is_truthy",
+            "value": {},
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-truthy-false",
+            "fn": "is_truthy",
+            "value": false,
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-truthy-null",
+            "fn": "is_truthy",
+            "value": null,
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-equal-int-float",
+            "fn": "is_equal",
+            "a": 1,
+            "b": 1.0,
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "utils-equal-object-key-order",
+            "fn": "is_equal",
+            "a": {
+                "a": 1,
+                "b": 2
+            },
+            "b": {
+                "b": 2,
+                "a": 1
+            },
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "utils-equal-string-vs-number",
+            "fn": "is_equal",
+            "a": "1",
+            "b": 1,
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-equal-zero-vs-null",
+            "fn": "is_equal",
+            "a": 0,
+            "b": null,
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "utils-slice-array-reverse",
+            "fn": "slice",
+            "value": [
+                1,
+                2,
+                3
+            ],
+            "start": null,
+            "stop": null,
+            "step": -1,
+            "out": {
+                "ok": true,
+                "result": [
+                    3,
+                    2,
+                    1
+                ]
+            }
+        },
+        {
+            "id": "utils-slice-string-utf8",
+            "fn": "slice",
+            "value": "éabc",
+            "start": null,
+            "stop": null,
+            "step": -1,
+            "out": {
+                "ok": true,
+                "result": "cbaé"
+            }
+        },
+        {
+            "id": "utils-slice-step-zero",
+            "fn": "slice",
+            "value": [
+                1,
+                2,
+                3
+            ],
+            "start": null,
+            "stop": null,
+            "step": 0,
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "step cannot be 0"
+            }
+        },
+        {
+            "id": "debug-runtime-sections",
+            "fn": "debug",
+            "expression": "foo.bar",
+            "data": {
+                "foo": {
+                    "bar": "baz"
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": "baz",
+                "sections": [
+                    "Expression",
+                    "Tokens",
+                    "AST",
+                    "Data",
+                    "Result",
+                    "Time"
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,843 @@
+{
+    "group": "expressions",
+    "cases": [
+        {
+            "id": "expr-id-simple",
+            "fn": "search",
+            "expression": "foo",
+            "data": {
+                "foo": "bar"
+            }
+        },
+        {
+            "id": "expr-id-missing",
+            "fn": "search",
+            "expression": "missing",
+            "data": {
+                "foo": "bar"
+            }
+        },
+        {
+            "id": "expr-id-subexpr",
+            "fn": "search",
+            "expression": "a.b.c",
+            "data": {
+                "a": {
+                    "b": {
+                        "c": 42
+                    }
+                }
+            }
+        },
+        {
+            "id": "expr-id-subexpr-whitespace",
+            "fn": "search",
+            "expression": "a . b\t.\nc",
+            "data": {
+                "a": {
+                    "b": {
+                        "c": "ok"
+                    }
+                }
+            }
+        },
+        {
+            "id": "expr-id-quoted-dot",
+            "fn": "search",
+            "expression": "\"a.b\".\"c d\"",
+            "data": {
+                "a.b": {
+                    "c d": "quoted"
+                }
+            }
+        },
+        {
+            "id": "expr-id-quoted-escape",
+            "fn": "search",
+            "expression": "\"a\\\"b\\\\c\"",
+            "data": {
+                "a\"b\\c": 7
+            }
+        },
+        {
+            "id": "expr-id-quoted-unicode",
+            "fn": "search",
+            "expression": "\"caf\\u00e9\"",
+            "data": {
+                "café": "espresso"
+            }
+        },
+        {
+            "id": "expr-id-non-object",
+            "fn": "search",
+            "expression": "foo.bar",
+            "data": {
+                "foo": [
+                    1,
+                    2
+                ]
+            }
+        },
+        {
+            "id": "expr-current-root",
+            "fn": "search",
+            "expression": "@",
+            "data": {
+                "x": 1
+            }
+        },
+        {
+            "id": "expr-current-scalar",
+            "fn": "search",
+            "expression": "@",
+            "data": "hello"
+        },
+        {
+            "id": "expr-literal-raw-string",
+            "fn": "search",
+            "expression": "'hello world'",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-raw-escaped-quote",
+            "fn": "search",
+            "expression": "'it\\'s\\\\ok'",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-json-object",
+            "fn": "search",
+            "expression": "`{\"k\": [1, true, null]}`",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-json-number",
+            "fn": "search",
+            "expression": "`42.5`",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-json-backtick-escape",
+            "fn": "search",
+            "expression": "`\"\\`\"`",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-json-elided-quotes",
+            "fn": "search",
+            "expression": "`legacy`",
+            "data": {}
+        },
+        {
+            "id": "expr-literal-subexpr",
+            "fn": "search",
+            "expression": "`{\"a\": {\"b\": 3}}`.a.b",
+            "data": {}
+        },
+        {
+            "id": "expr-index-zero",
+            "fn": "search",
+            "expression": "[0]",
+            "data": [
+                "first",
+                "second",
+                "third"
+            ]
+        },
+        {
+            "id": "expr-index-negative",
+            "fn": "search",
+            "expression": "[-1]",
+            "data": [
+                "first",
+                "second",
+                "third"
+            ]
+        },
+        {
+            "id": "expr-index-oob-positive",
+            "fn": "search",
+            "expression": "[5]",
+            "data": [
+                "first",
+                "second"
+            ]
+        },
+        {
+            "id": "expr-index-oob-negative",
+            "fn": "search",
+            "expression": "[-5]",
+            "data": [
+                "first",
+                "second"
+            ]
+        },
+        {
+            "id": "expr-index-nested",
+            "fn": "search",
+            "expression": "items[1].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a"
+                    },
+                    {
+                        "name": "b"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-index-non-array",
+            "fn": "search",
+            "expression": "a[0]",
+            "data": {
+                "a": {
+                    "0": "zero"
+                }
+            }
+        },
+        {
+            "id": "expr-slice-range",
+            "fn": "search",
+            "expression": "[1:4]",
+            "data": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "id": "expr-slice-step",
+            "fn": "search",
+            "expression": "[::2]",
+            "data": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "id": "expr-slice-reverse",
+            "fn": "search",
+            "expression": "[::-1]",
+            "data": [
+                0,
+                1,
+                2,
+                3
+            ]
+        },
+        {
+            "id": "expr-slice-negative-bounds",
+            "fn": "search",
+            "expression": "[-4:-1]",
+            "data": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "id": "expr-slice-negative-step-bounds",
+            "fn": "search",
+            "expression": "[4:1:-1]",
+            "data": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "id": "expr-slice-string-returns-null",
+            "fn": "search",
+            "expression": "text[1:4]",
+            "data": {
+                "text": "héllo☃"
+            }
+        },
+        {
+            "id": "expr-slice-string-reverse-returns-null",
+            "fn": "search",
+            "expression": "text[::-1]",
+            "data": {
+                "text": "éa☃"
+            }
+        },
+        {
+            "id": "expr-slice-non-sequence",
+            "fn": "search",
+            "expression": "obj[0:2]",
+            "data": {
+                "obj": {
+                    "a": 1
+                }
+            }
+        },
+        {
+            "id": "expr-slice-step-zero-error",
+            "fn": "search",
+            "expression": "[::0]",
+            "data": [
+                1,
+                2,
+                3
+            ]
+        },
+        {
+            "id": "expr-proj-list-field",
+            "fn": "search",
+            "expression": "people[*].name",
+            "data": {
+                "people": [
+                    {
+                        "name": "Ada"
+                    },
+                    {
+                        "age": 20
+                    },
+                    {
+                        "name": "Lin"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-proj-list-nested",
+            "fn": "search",
+            "expression": "groups[*].members[*].id",
+            "data": {
+                "groups": [
+                    {
+                        "members": [
+                            {
+                                "id": 1
+                            },
+                            {
+                                "id": 2
+                            }
+                        ]
+                    },
+                    {
+                        "members": [
+                            {
+                                "id": 3
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-proj-list-null-omission",
+            "fn": "search",
+            "expression": "items[*]",
+            "data": {
+                "items": [
+                    null,
+                    1,
+                    null,
+                    2
+                ]
+            }
+        },
+        {
+            "id": "expr-proj-list-non-array",
+            "fn": "search",
+            "expression": "obj[*]",
+            "data": {
+                "obj": {
+                    "a": 1
+                }
+            }
+        },
+        {
+            "id": "expr-proj-object-values",
+            "fn": "search",
+            "expression": "services.*.port",
+            "data": {
+                "services": {
+                    "api": {
+                        "port": 8080
+                    },
+                    "worker": {
+                        "port": 9000
+                    },
+                    "idle": {}
+                }
+            }
+        },
+        {
+            "id": "expr-proj-object-root",
+            "fn": "search",
+            "expression": "*.id",
+            "data": {
+                "first": {
+                    "id": 1
+                },
+                "second": {
+                    "id": 2
+                }
+            }
+        },
+        {
+            "id": "expr-proj-object-non-object",
+            "fn": "search",
+            "expression": "nums.*",
+            "data": {
+                "nums": [
+                    1,
+                    2
+                ]
+            }
+        },
+        {
+            "id": "expr-proj-slice-chain",
+            "fn": "search",
+            "expression": "items[:2].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a"
+                    },
+                    {
+                        "name": "b"
+                    },
+                    {
+                        "name": "c"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-flatten-nested",
+            "fn": "search",
+            "expression": "matrix[]",
+            "data": {
+                "matrix": [
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        3
+                    ],
+                    [],
+                    4,
+                    {
+                        "k": 5
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-flatten-double",
+            "fn": "search",
+            "expression": "deep[][]",
+            "data": {
+                "deep": [
+                    [
+                        [
+                            1,
+                            2
+                        ]
+                    ],
+                    [
+                        [
+                            3
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "expr-flatten-project",
+            "fn": "search",
+            "expression": "groups[].members[].name",
+            "data": {
+                "groups": [
+                    {
+                        "members": [
+                            {
+                                "name": "a"
+                            },
+                            {
+                                "name": "b"
+                            }
+                        ]
+                    },
+                    {
+                        "members": [
+                            {
+                                "name": "c"
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-flatten-non-array",
+            "fn": "search",
+            "expression": "obj[]",
+            "data": {
+                "obj": {
+                    "a": 1
+                }
+            }
+        },
+        {
+            "id": "expr-filter-eq",
+            "fn": "search",
+            "expression": "items[?state == 'active'].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "state": "active"
+                    },
+                    {
+                        "name": "b",
+                        "state": "paused"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-ne",
+            "fn": "search",
+            "expression": "items[?state != 'paused'].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "state": "active"
+                    },
+                    {
+                        "name": "b",
+                        "state": "paused"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-rel-gt",
+            "fn": "search",
+            "expression": "items[?score > `10`].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "score": 5
+                    },
+                    {
+                        "name": "b",
+                        "score": 10
+                    },
+                    {
+                        "name": "c",
+                        "score": 15
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-rel-gte-lt-lte",
+            "fn": "search",
+            "expression": "items[?score >= `10` && score <= `20` && score < `20`].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "score": 10
+                    },
+                    {
+                        "name": "b",
+                        "score": 15
+                    },
+                    {
+                        "name": "c",
+                        "score": 20
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-rel-type-mismatch",
+            "fn": "search",
+            "expression": "items[?score > `10`].name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "score": "20"
+                    },
+                    {
+                        "name": "b",
+                        "score": 12
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-numeric-eq-int-float",
+            "fn": "search",
+            "expression": "items[?val == `1.0`].id",
+            "data": {
+                "items": [
+                    {
+                        "id": 1,
+                        "val": 1
+                    },
+                    {
+                        "id": 2,
+                        "val": 2
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-truthy-zero",
+            "fn": "search",
+            "expression": "items[?flag].id",
+            "data": {
+                "items": [
+                    {
+                        "id": 1,
+                        "flag": 0
+                    },
+                    {
+                        "id": 2,
+                        "flag": 0.0
+                    },
+                    {
+                        "id": 3,
+                        "flag": "0"
+                    },
+                    {
+                        "id": 4,
+                        "flag": false
+                    },
+                    {
+                        "id": 5,
+                        "flag": ""
+                    },
+                    {
+                        "id": 6,
+                        "flag": []
+                    },
+                    {
+                        "id": 7,
+                        "flag": {}
+                    },
+                    {
+                        "id": 8,
+                        "flag": null
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-filter-object-equality",
+            "fn": "search",
+            "expression": "items[?meta == `{\"b\": 2, \"a\": 1}`].id",
+            "data": {
+                "items": [
+                    {
+                        "id": 1,
+                        "meta": {
+                            "a": 1,
+                            "b": 2
+                        }
+                    },
+                    {
+                        "id": 2,
+                        "meta": {
+                            "a": 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-bool-or-fallback",
+            "fn": "search",
+            "expression": "missing || secondary || 'default'",
+            "data": {
+                "secondary": "found"
+            }
+        },
+        {
+            "id": "expr-bool-or-zero-truthy",
+            "fn": "search",
+            "expression": "zero || fallback",
+            "data": {
+                "zero": 0,
+                "fallback": 99
+            }
+        },
+        {
+            "id": "expr-bool-and-truthy",
+            "fn": "search",
+            "expression": "a && b",
+            "data": {
+                "a": 1,
+                "b": "yes"
+            }
+        },
+        {
+            "id": "expr-bool-and-falsy",
+            "fn": "search",
+            "expression": "a && b",
+            "data": {
+                "a": "",
+                "b": "yes"
+            }
+        },
+        {
+            "id": "expr-bool-not",
+            "fn": "search",
+            "expression": "[!t, !f, !z, !e]",
+            "data": {
+                "t": true,
+                "f": false,
+                "z": 0,
+                "e": []
+            }
+        },
+        {
+            "id": "expr-bool-precedence",
+            "fn": "search",
+            "expression": "a || b && c",
+            "data": {
+                "a": false,
+                "b": true,
+                "c": "hit"
+            }
+        },
+        {
+            "id": "expr-bool-parens",
+            "fn": "search",
+            "expression": "(a || b) && c",
+            "data": {
+                "a": "x",
+                "b": false,
+                "c": "y"
+            }
+        },
+        {
+            "id": "expr-pipe-stop-projection",
+            "fn": "search",
+            "expression": "people[*].name | [0]",
+            "data": {
+                "people": [
+                    {
+                        "name": "Ada"
+                    },
+                    {
+                        "name": "Lin"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-pipe-chain",
+            "fn": "search",
+            "expression": "a | b | c",
+            "data": {
+                "a": {
+                    "b": {
+                        "c": "done"
+                    }
+                }
+            }
+        },
+        {
+            "id": "expr-multiselect-list",
+            "fn": "search",
+            "expression": "[foo, bar, missing]",
+            "data": {
+                "foo": 1,
+                "bar": 2
+            }
+        },
+        {
+            "id": "expr-multiselect-list-on-null",
+            "fn": "search",
+            "expression": "missing.[a, b]",
+            "data": {
+                "a": 1
+            }
+        },
+        {
+            "id": "expr-multiselect-hash",
+            "fn": "search",
+            "expression": "{first: a.x, second: b, literal: 'ok'}",
+            "data": {
+                "a": {
+                    "x": 10
+                },
+                "b": 20
+            }
+        },
+        {
+            "id": "expr-multiselect-hash-on-null",
+            "fn": "search",
+            "expression": "missing.{k: v}",
+            "data": {}
+        },
+        {
+            "id": "expr-multiselect-in-projection",
+            "fn": "search",
+            "expression": "people[*].{name: name, first_tag: tags[0]}",
+            "data": {
+                "people": [
+                    {
+                        "name": "Ada",
+                        "tags": [
+                            "rust",
+                            "go"
+                        ]
+                    },
+                    {
+                        "name": "Lin",
+                        "tags": [
+                            "json"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expr-expref-map",
+            "fn": "search",
+            "expression": "map(&a.b, items)",
+            "data": {
+                "items": [
+                    {
+                        "a": {
+                            "b": 1
+                        }
+                    },
+                    {
+                        "a": {
+                            "b": 2
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,1152 @@
+{
+    "generated_by": {
+        "format_version": 1,
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "mtdowling/jmespath.php": "2.11.0",
+            "symfony/polyfill-mbstring": "v1.44.1"
+        }
+    },
+    "group": "functions",
+    "cases": [
+        {
+            "id": "fn-abs-negative-int",
+            "fn": "search",
+            "expression": "abs(`-5`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 5
+            }
+        },
+        {
+            "id": "fn-abs-negative-float",
+            "fn": "search",
+            "expression": "abs(`-3.25`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 3.25
+            }
+        },
+        {
+            "id": "fn-abs-positive",
+            "fn": "search",
+            "expression": "abs(`7`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 7
+            }
+        },
+        {
+            "id": "fn-abs-invalid-type",
+            "fn": "search",
+            "expression": "abs('5')",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of abs must be one of the following types: number. string found"
+            }
+        },
+        {
+            "id": "fn-avg-numbers",
+            "fn": "search",
+            "expression": "avg(`[1, 2, 3, 4]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 2.5
+            }
+        },
+        {
+            "id": "fn-avg-empty",
+            "fn": "search",
+            "expression": "avg(`[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-avg-invalid-element",
+            "fn": "search",
+            "expression": "avg(`[1, \"a\"]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of avg encountered a type mismatch in sequence: number, string"
+            }
+        },
+        {
+            "id": "fn-ceil-positive",
+            "fn": "search",
+            "expression": "ceil(`1.2`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 2.0
+            }
+        },
+        {
+            "id": "fn-ceil-negative",
+            "fn": "search",
+            "expression": "ceil(`-1.2`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": -1.0
+            }
+        },
+        {
+            "id": "fn-ceil-integer",
+            "fn": "search",
+            "expression": "ceil(`3`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 3.0
+            }
+        },
+        {
+            "id": "fn-contains-string-true",
+            "fn": "search",
+            "expression": "contains('foobar', 'oba')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-contains-string-empty-needle",
+            "fn": "search",
+            "expression": "contains('foobar', '')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-contains-string-non-string-needle",
+            "fn": "search",
+            "expression": "contains('foobar', `123`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "fn-contains-array-json-equality",
+            "fn": "search",
+            "expression": "contains(`[1, 2]`, `2.0`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-contains-array-strict-type",
+            "fn": "search",
+            "expression": "contains(`[1, 2]`, '2')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "fn-contains-array-object",
+            "fn": "search",
+            "expression": "contains(`[{\"a\": 1, \"b\": 2}]`, `{\"b\": 2, \"a\": 1}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-ends-with-true",
+            "fn": "search",
+            "expression": "ends_with('café', 'fé')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-ends-with-false",
+            "fn": "search",
+            "expression": "ends_with('café', 'ca')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "fn-ends-with-empty",
+            "fn": "search",
+            "expression": "ends_with('abc', '')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-floor-positive",
+            "fn": "search",
+            "expression": "floor(`1.8`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 1.0
+            }
+        },
+        {
+            "id": "fn-floor-negative",
+            "fn": "search",
+            "expression": "floor(`-1.2`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": -2.0
+            }
+        },
+        {
+            "id": "fn-not-null-picks-first",
+            "fn": "search",
+            "expression": "not_null(a, b, c)",
+            "data": {
+                "b": false,
+                "c": "later"
+            },
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "fn-not-null-all-null",
+            "fn": "search",
+            "expression": "not_null(a, b)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-not-null-arity-error",
+            "fn": "search",
+            "expression": "not_null()",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "not_null() expects 1 or more arguments, 0 were provided"
+            }
+        },
+        {
+            "id": "fn-join-strings",
+            "fn": "search",
+            "expression": "join(', ', `[\"a\", \"b\", \"c\"]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "a, b, c"
+            }
+        },
+        {
+            "id": "fn-join-empty",
+            "fn": "search",
+            "expression": "join('|', `[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": ""
+            }
+        },
+        {
+            "id": "fn-join-invalid-element",
+            "fn": "search",
+            "expression": "join('|', `[\"a\", 1]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of join encountered a type mismatch in sequence: string, number"
+            }
+        },
+        {
+            "id": "fn-keys-object",
+            "fn": "search",
+            "expression": "sort(keys(obj))",
+            "data": {
+                "obj": {
+                    "b": 1,
+                    "a": 2
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "a",
+                    "b"
+                ]
+            }
+        },
+        {
+            "id": "fn-keys-empty-object",
+            "fn": "search",
+            "expression": "keys(obj)",
+            "data": {
+                "obj": {}
+            },
+            "out": {
+                "ok": true,
+                "result": []
+            }
+        },
+        {
+            "id": "fn-keys-invalid-type",
+            "fn": "search",
+            "expression": "keys(`[1, 2]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of keys must be one of the following types: object. array found"
+            }
+        },
+        {
+            "id": "fn-length-utf8-string",
+            "fn": "search",
+            "expression": "length('héllo☃')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 6
+            }
+        },
+        {
+            "id": "fn-length-array",
+            "fn": "search",
+            "expression": "length(`[1, 2, 3]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 3
+            }
+        },
+        {
+            "id": "fn-length-object",
+            "fn": "search",
+            "expression": "length(`{\"a\": 1, \"b\": 2}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 2
+            }
+        },
+        {
+            "id": "fn-length-invalid-type",
+            "fn": "search",
+            "expression": "length(`123`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of length must be one of the following types: string, array, object. number found"
+            }
+        },
+        {
+            "id": "fn-max-numbers",
+            "fn": "search",
+            "expression": "max(`[2.5, 10, 2]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 10
+            }
+        },
+        {
+            "id": "fn-max-strings-codepoint",
+            "fn": "search",
+            "expression": "max(`[\"10\", \"9\", \"2\"]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "9"
+            }
+        },
+        {
+            "id": "fn-max-empty",
+            "fn": "search",
+            "expression": "max(`[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-max-mixed-error",
+            "fn": "search",
+            "expression": "max(`[1, \"a\"]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of max encountered a type mismatch in sequence: number, string"
+            }
+        },
+        {
+            "id": "fn-max-by-numbers",
+            "fn": "search",
+            "expression": "max_by(items, &age).name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "age": 20
+                    },
+                    {
+                        "name": "b",
+                        "age": 35
+                    },
+                    {
+                        "name": "c",
+                        "age": 35
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": "b"
+            }
+        },
+        {
+            "id": "fn-max-by-strings-codepoint",
+            "fn": "search",
+            "expression": "max_by(items, &k).k",
+            "data": {
+                "items": [
+                    {
+                        "k": "10"
+                    },
+                    {
+                        "k": "9"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": "9"
+            }
+        },
+        {
+            "id": "fn-max-by-empty",
+            "fn": "search",
+            "expression": "max_by(`[]`, &age)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-max-by-invalid-key-type",
+            "fn": "search",
+            "expression": "max_by(items, &k)",
+            "data": {
+                "items": [
+                    {
+                        "k": true
+                    }
+                ]
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Type error: The expression return value of argument 1 of max_by must be one of the following types: number, string. boolean found"
+            }
+        },
+        {
+            "id": "fn-min-numbers",
+            "fn": "search",
+            "expression": "min(`[2.5, -1, 2]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": -1
+            }
+        },
+        {
+            "id": "fn-min-strings-codepoint",
+            "fn": "search",
+            "expression": "min(`[\"10\", \"9\", \"01\"]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "01"
+            }
+        },
+        {
+            "id": "fn-min-empty",
+            "fn": "search",
+            "expression": "min(`[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-min-by-tie-first",
+            "fn": "search",
+            "expression": "min_by(items, &age).name",
+            "data": {
+                "items": [
+                    {
+                        "name": "first",
+                        "age": 10
+                    },
+                    {
+                        "name": "second",
+                        "age": 10
+                    },
+                    {
+                        "name": "third",
+                        "age": 20
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": "first"
+            }
+        },
+        {
+            "id": "fn-min-by-empty",
+            "fn": "search",
+            "expression": "min_by(`[]`, &age)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-reverse-array",
+            "fn": "search",
+            "expression": "reverse(`[1, 2, 3]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    3,
+                    2,
+                    1
+                ]
+            }
+        },
+        {
+            "id": "fn-reverse-utf8-string",
+            "fn": "search",
+            "expression": "reverse('éa☃')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "☃aé"
+            }
+        },
+        {
+            "id": "fn-reverse-empty-array",
+            "fn": "search",
+            "expression": "reverse(`[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": []
+            }
+        },
+        {
+            "id": "fn-sum-numbers",
+            "fn": "search",
+            "expression": "sum(`[1, 2.5, 3]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 6.5
+            }
+        },
+        {
+            "id": "fn-sum-empty",
+            "fn": "search",
+            "expression": "sum(`[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 0
+            }
+        },
+        {
+            "id": "fn-sum-invalid-element",
+            "fn": "search",
+            "expression": "sum(`[\"a\"]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of sum encountered a type error in sequence. The argument must be an array of number types. Found string, string."
+            }
+        },
+        {
+            "id": "fn-sort-numbers",
+            "fn": "search",
+            "expression": "sort(`[2.5, 10, -1, 2]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    -1,
+                    2,
+                    2.5,
+                    10
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-strings-codepoint",
+            "fn": "search",
+            "expression": "sort(`[\"x10\", \"x2\", \"x1\"]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    "x1",
+                    "x10",
+                    "x2"
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-single-invalid-error",
+            "fn": "search",
+            "expression": "sort(`[true]`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of sort encountered a type error in sequence. The argument must be an array of string|number types. Found boolean, boolean."
+            }
+        },
+        {
+            "id": "fn-sort-by-stable",
+            "fn": "search",
+            "expression": "sort_by(items, &k)[].n",
+            "data": {
+                "items": [
+                    {
+                        "k": 1,
+                        "n": "third"
+                    },
+                    {
+                        "k": 0,
+                        "n": "first"
+                    },
+                    {
+                        "k": 0,
+                        "n": "second"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "first",
+                    "second",
+                    "third"
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-by-floats",
+            "fn": "search",
+            "expression": "sort_by(items, &w)[].id",
+            "data": {
+                "items": [
+                    {
+                        "id": "A",
+                        "w": 0.63554
+                    },
+                    {
+                        "id": "B",
+                        "w": 0.20155
+                    },
+                    {
+                        "id": "C",
+                        "w": 0.6058
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "B",
+                    "C",
+                    "A"
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-by-empty",
+            "fn": "search",
+            "expression": "sort_by(`[]`, &k)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": []
+            }
+        },
+        {
+            "id": "fn-sort-by-single-invalid-error",
+            "fn": "search",
+            "expression": "sort_by(items, &k)",
+            "data": {
+                "items": [
+                    {
+                        "k": true
+                    }
+                ]
+            },
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of sort_by encountered a type error in sequence. The argument must be an array of string|number types. Found boolean, boolean."
+            }
+        },
+        {
+            "id": "fn-starts-with-true",
+            "fn": "search",
+            "expression": "starts_with('café', 'ca')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-starts-with-false",
+            "fn": "search",
+            "expression": "starts_with('café', 'fé')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": false
+            }
+        },
+        {
+            "id": "fn-starts-with-empty",
+            "fn": "search",
+            "expression": "starts_with('abc', '')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": true
+            }
+        },
+        {
+            "id": "fn-type-all",
+            "fn": "search",
+            "expression": "[type(s), type(n), type(f), type(b), type(u), type(a), type(o)]",
+            "data": {
+                "s": "hi",
+                "n": 1,
+                "f": 1.5,
+                "b": true,
+                "u": null,
+                "a": [
+                    1
+                ],
+                "o": {
+                    "k": 1
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "string",
+                    "number",
+                    "number",
+                    "boolean",
+                    "null",
+                    "array",
+                    "object"
+                ]
+            }
+        },
+        {
+            "id": "fn-to-string-string",
+            "fn": "search",
+            "expression": "to_string('raw')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "raw"
+            }
+        },
+        {
+            "id": "fn-to-string-number",
+            "fn": "search",
+            "expression": "to_string(`42`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "42"
+            }
+        },
+        {
+            "id": "fn-to-string-bool",
+            "fn": "search",
+            "expression": "to_string(`false`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "false"
+            }
+        },
+        {
+            "id": "fn-to-string-null",
+            "fn": "search",
+            "expression": "to_string(`null`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "null"
+            }
+        },
+        {
+            "id": "fn-to-string-array",
+            "fn": "search",
+            "expression": "to_string(`[1, \"a\"]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "[1,\"a\"]"
+            }
+        },
+        {
+            "id": "fn-to-string-object",
+            "fn": "search",
+            "expression": "to_string(`{\"a\": 1}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": "{\"a\":1}"
+            }
+        },
+        {
+            "id": "fn-to-number-int-str",
+            "fn": "search",
+            "expression": "to_number('42')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 42
+            }
+        },
+        {
+            "id": "fn-to-number-neg-zero",
+            "fn": "search",
+            "expression": "to_number('-0')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 0
+            }
+        },
+        {
+            "id": "fn-to-number-float-str",
+            "fn": "search",
+            "expression": "to_number('1.5')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 1.5
+            }
+        },
+        {
+            "id": "fn-to-number-exp-str",
+            "fn": "search",
+            "expression": "to_number('1e2')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 100.0
+            }
+        },
+        {
+            "id": "fn-to-number-passthrough",
+            "fn": "search",
+            "expression": "to_number(`7.25`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": 7.25
+            }
+        },
+        {
+            "id": "fn-to-number-invalid-leading-zero",
+            "fn": "search",
+            "expression": "to_number('01')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-to-number-invalid-plus",
+            "fn": "search",
+            "expression": "to_number('+1')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-to-number-invalid-whitespace",
+            "fn": "search",
+            "expression": "to_number(' 1')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-to-number-invalid-hex",
+            "fn": "search",
+            "expression": "to_number('0x1A')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-to-number-invalid-overflow",
+            "fn": "search",
+            "expression": "to_number('1e10000')",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-to-number-non-string",
+            "fn": "search",
+            "expression": "to_number(`true`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": null
+            }
+        },
+        {
+            "id": "fn-values-object",
+            "fn": "search",
+            "expression": "sort(values(obj))",
+            "data": {
+                "obj": {
+                    "a": "x",
+                    "b": "y"
+                }
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "x",
+                    "y"
+                ]
+            }
+        },
+        {
+            "id": "fn-values-invalid-type",
+            "fn": "search",
+            "expression": "values('abc')",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of values must be one of the following types: array, object. string found"
+            }
+        },
+        {
+            "id": "fn-merge-objects",
+            "fn": "search",
+            "expression": "merge(`{\"a\": 1, \"b\": 2}`, `{\"b\": 3, \"c\": 4}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": {
+                    "a": 1,
+                    "b": 3,
+                    "c": 4
+                }
+            }
+        },
+        {
+            "id": "fn-merge-three",
+            "fn": "search",
+            "expression": "merge(`{\"a\": 1}`, `{\"b\": 2}`, `{\"a\": 9}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": {
+                    "a": 9,
+                    "b": 2
+                }
+            }
+        },
+        {
+            "id": "fn-merge-arity-error",
+            "fn": "search",
+            "expression": "merge()",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "merge() expects 1 or more arguments, 0 were provided"
+            }
+        },
+        {
+            "id": "fn-merge-invalid-type",
+            "fn": "search",
+            "expression": "merge(`1`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 0 of merge must be one of the following types: array, object. number found"
+            }
+        },
+        {
+            "id": "fn-to-array-scalar",
+            "fn": "search",
+            "expression": "to_array(`5`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    5
+                ]
+            }
+        },
+        {
+            "id": "fn-to-array-array",
+            "fn": "search",
+            "expression": "to_array(`[1, 2]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    1,
+                    2
+                ]
+            }
+        },
+        {
+            "id": "fn-to-array-object",
+            "fn": "search",
+            "expression": "to_array(`{\"a\": 1}`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": [
+                    {
+                        "a": 1
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-map-field",
+            "fn": "search",
+            "expression": "map(&name, items)",
+            "data": {
+                "items": [
+                    {
+                        "name": "a"
+                    },
+                    {
+                        "name": "b"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "result": [
+                    "a",
+                    "b"
+                ]
+            }
+        },
+        {
+            "id": "fn-map-empty",
+            "fn": "search",
+            "expression": "map(&name, `[]`)",
+            "data": {},
+            "out": {
+                "ok": true,
+                "result": []
+            }
+        },
+        {
+            "id": "fn-map-invalid-second-arg",
+            "fn": "search",
+            "expression": "map(&name, `null`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Argument 1 of map must be one of the following types: array. null found"
+            }
+        },
+        {
+            "id": "fn-unknown-error",
+            "fn": "search",
+            "expression": "no_such_fn(`1`)",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "Call to undefined function no_such_fn"
+            }
+        },
+        {
+            "id": "fn-arity-too-many",
+            "fn": "search",
+            "expression": "length('a', 'b')",
+            "data": {},
+            "out": {
+                "ok": false,
+                "error_kind": "runtime",
+                "error_message": "length() expects 1 arguments, 2 were provided"
+            }
+        }
+    ]
+}

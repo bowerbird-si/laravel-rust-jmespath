@@ -1,0 +1,17 @@
+{
+    "format_version": 1,
+    "generator": "conformance/php/generate.php",
+    "php": "8.5.12",
+    "packages": {
+        "mtdowling/jmespath.php": "2.11.0",
+        "symfony/polyfill-mbstring": "v1.44.1"
+    },
+    "files": {
+        "expressions.json": 67,
+        "functions.json": 95,
+        "let.json": 20,
+        "lexer_parser.json": 18,
+        "utils.json": 23
+    },
+    "total_cases": 223
+}

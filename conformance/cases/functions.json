@@ -1,0 +1,692 @@
+{
+    "group": "functions",
+    "cases": [
+        {
+            "id": "fn-abs-negative-int",
+            "fn": "search",
+            "expression": "abs(`-5`)",
+            "data": {}
+        },
+        {
+            "id": "fn-abs-negative-float",
+            "fn": "search",
+            "expression": "abs(`-3.25`)",
+            "data": {}
+        },
+        {
+            "id": "fn-abs-positive",
+            "fn": "search",
+            "expression": "abs(`7`)",
+            "data": {}
+        },
+        {
+            "id": "fn-abs-invalid-type",
+            "fn": "search",
+            "expression": "abs('5')",
+            "data": {}
+        },
+        {
+            "id": "fn-avg-numbers",
+            "fn": "search",
+            "expression": "avg(`[1, 2, 3, 4]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-avg-empty",
+            "fn": "search",
+            "expression": "avg(`[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-avg-invalid-element",
+            "fn": "search",
+            "expression": "avg(`[1, \"a\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-ceil-positive",
+            "fn": "search",
+            "expression": "ceil(`1.2`)",
+            "data": {}
+        },
+        {
+            "id": "fn-ceil-negative",
+            "fn": "search",
+            "expression": "ceil(`-1.2`)",
+            "data": {}
+        },
+        {
+            "id": "fn-ceil-integer",
+            "fn": "search",
+            "expression": "ceil(`3`)",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-string-true",
+            "fn": "search",
+            "expression": "contains('foobar', 'oba')",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-string-empty-needle",
+            "fn": "search",
+            "expression": "contains('foobar', '')",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-string-non-string-needle",
+            "fn": "search",
+            "expression": "contains('foobar', `123`)",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-array-json-equality",
+            "fn": "search",
+            "expression": "contains(`[1, 2]`, `2.0`)",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-array-strict-type",
+            "fn": "search",
+            "expression": "contains(`[1, 2]`, '2')",
+            "data": {}
+        },
+        {
+            "id": "fn-contains-array-object",
+            "fn": "search",
+            "expression": "contains(`[{\"a\": 1, \"b\": 2}]`, `{\"b\": 2, \"a\": 1}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-ends-with-true",
+            "fn": "search",
+            "expression": "ends_with('café', 'fé')",
+            "data": {}
+        },
+        {
+            "id": "fn-ends-with-false",
+            "fn": "search",
+            "expression": "ends_with('café', 'ca')",
+            "data": {}
+        },
+        {
+            "id": "fn-ends-with-empty",
+            "fn": "search",
+            "expression": "ends_with('abc', '')",
+            "data": {}
+        },
+        {
+            "id": "fn-floor-positive",
+            "fn": "search",
+            "expression": "floor(`1.8`)",
+            "data": {}
+        },
+        {
+            "id": "fn-floor-negative",
+            "fn": "search",
+            "expression": "floor(`-1.2`)",
+            "data": {}
+        },
+        {
+            "id": "fn-not-null-picks-first",
+            "fn": "search",
+            "expression": "not_null(a, b, c)",
+            "data": {
+                "b": false,
+                "c": "later"
+            }
+        },
+        {
+            "id": "fn-not-null-all-null",
+            "fn": "search",
+            "expression": "not_null(a, b)",
+            "data": {}
+        },
+        {
+            "id": "fn-not-null-arity-error",
+            "fn": "search",
+            "expression": "not_null()",
+            "data": {}
+        },
+        {
+            "id": "fn-join-strings",
+            "fn": "search",
+            "expression": "join(', ', `[\"a\", \"b\", \"c\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-join-empty",
+            "fn": "search",
+            "expression": "join('|', `[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-join-invalid-element",
+            "fn": "search",
+            "expression": "join('|', `[\"a\", 1]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-keys-object",
+            "fn": "search",
+            "expression": "sort(keys(obj))",
+            "data": {
+                "obj": {
+                    "b": 1,
+                    "a": 2
+                }
+            }
+        },
+        {
+            "id": "fn-keys-empty-object",
+            "fn": "search",
+            "expression": "keys(obj)",
+            "data": {
+                "obj": {}
+            }
+        },
+        {
+            "id": "fn-keys-invalid-type",
+            "fn": "search",
+            "expression": "keys(`[1, 2]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-length-utf8-string",
+            "fn": "search",
+            "expression": "length('héllo☃')",
+            "data": {}
+        },
+        {
+            "id": "fn-length-array",
+            "fn": "search",
+            "expression": "length(`[1, 2, 3]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-length-object",
+            "fn": "search",
+            "expression": "length(`{\"a\": 1, \"b\": 2}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-length-invalid-type",
+            "fn": "search",
+            "expression": "length(`123`)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-numbers",
+            "fn": "search",
+            "expression": "max(`[2.5, 10, 2]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-strings-codepoint",
+            "fn": "search",
+            "expression": "max(`[\"10\", \"9\", \"2\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-empty",
+            "fn": "search",
+            "expression": "max(`[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-mixed-error",
+            "fn": "search",
+            "expression": "max(`[1, \"a\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-by-numbers",
+            "fn": "search",
+            "expression": "max_by(items, &age).name",
+            "data": {
+                "items": [
+                    {
+                        "name": "a",
+                        "age": 20
+                    },
+                    {
+                        "name": "b",
+                        "age": 35
+                    },
+                    {
+                        "name": "c",
+                        "age": 35
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-max-by-strings-codepoint",
+            "fn": "search",
+            "expression": "max_by(items, &k).k",
+            "data": {
+                "items": [
+                    {
+                        "k": "10"
+                    },
+                    {
+                        "k": "9"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-max-by-empty",
+            "fn": "search",
+            "expression": "max_by(`[]`, &age)",
+            "data": {}
+        },
+        {
+            "id": "fn-max-by-invalid-key-type",
+            "fn": "search",
+            "expression": "max_by(items, &k)",
+            "data": {
+                "items": [
+                    {
+                        "k": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-min-numbers",
+            "fn": "search",
+            "expression": "min(`[2.5, -1, 2]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-min-strings-codepoint",
+            "fn": "search",
+            "expression": "min(`[\"10\", \"9\", \"01\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-min-empty",
+            "fn": "search",
+            "expression": "min(`[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-min-by-tie-first",
+            "fn": "search",
+            "expression": "min_by(items, &age).name",
+            "data": {
+                "items": [
+                    {
+                        "name": "first",
+                        "age": 10
+                    },
+                    {
+                        "name": "second",
+                        "age": 10
+                    },
+                    {
+                        "name": "third",
+                        "age": 20
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-min-by-empty",
+            "fn": "search",
+            "expression": "min_by(`[]`, &age)",
+            "data": {}
+        },
+        {
+            "id": "fn-reverse-array",
+            "fn": "search",
+            "expression": "reverse(`[1, 2, 3]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-reverse-utf8-string",
+            "fn": "search",
+            "expression": "reverse('éa☃')",
+            "data": {}
+        },
+        {
+            "id": "fn-reverse-empty-array",
+            "fn": "search",
+            "expression": "reverse(`[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sum-numbers",
+            "fn": "search",
+            "expression": "sum(`[1, 2.5, 3]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sum-empty",
+            "fn": "search",
+            "expression": "sum(`[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sum-invalid-element",
+            "fn": "search",
+            "expression": "sum(`[\"a\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sort-numbers",
+            "fn": "search",
+            "expression": "sort(`[2.5, 10, -1, 2]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sort-strings-codepoint",
+            "fn": "search",
+            "expression": "sort(`[\"x10\", \"x2\", \"x1\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sort-single-invalid-error",
+            "fn": "search",
+            "expression": "sort(`[true]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-sort-by-stable",
+            "fn": "search",
+            "expression": "sort_by(items, &k)[].n",
+            "data": {
+                "items": [
+                    {
+                        "k": 1,
+                        "n": "third"
+                    },
+                    {
+                        "k": 0,
+                        "n": "first"
+                    },
+                    {
+                        "k": 0,
+                        "n": "second"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-by-floats",
+            "fn": "search",
+            "expression": "sort_by(items, &w)[].id",
+            "data": {
+                "items": [
+                    {
+                        "id": "A",
+                        "w": 0.63554
+                    },
+                    {
+                        "id": "B",
+                        "w": 0.20155
+                    },
+                    {
+                        "id": "C",
+                        "w": 0.6058
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-sort-by-empty",
+            "fn": "search",
+            "expression": "sort_by(`[]`, &k)",
+            "data": {}
+        },
+        {
+            "id": "fn-sort-by-single-invalid-error",
+            "fn": "search",
+            "expression": "sort_by(items, &k)",
+            "data": {
+                "items": [
+                    {
+                        "k": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-starts-with-true",
+            "fn": "search",
+            "expression": "starts_with('café', 'ca')",
+            "data": {}
+        },
+        {
+            "id": "fn-starts-with-false",
+            "fn": "search",
+            "expression": "starts_with('café', 'fé')",
+            "data": {}
+        },
+        {
+            "id": "fn-starts-with-empty",
+            "fn": "search",
+            "expression": "starts_with('abc', '')",
+            "data": {}
+        },
+        {
+            "id": "fn-type-all",
+            "fn": "search",
+            "expression": "[type(s), type(n), type(f), type(b), type(u), type(a), type(o)]",
+            "data": {
+                "s": "hi",
+                "n": 1,
+                "f": 1.5,
+                "b": true,
+                "u": null,
+                "a": [
+                    1
+                ],
+                "o": {
+                    "k": 1
+                }
+            }
+        },
+        {
+            "id": "fn-to-string-string",
+            "fn": "search",
+            "expression": "to_string('raw')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-string-number",
+            "fn": "search",
+            "expression": "to_string(`42`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-string-bool",
+            "fn": "search",
+            "expression": "to_string(`false`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-string-null",
+            "fn": "search",
+            "expression": "to_string(`null`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-string-array",
+            "fn": "search",
+            "expression": "to_string(`[1, \"a\"]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-string-object",
+            "fn": "search",
+            "expression": "to_string(`{\"a\": 1}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-int-str",
+            "fn": "search",
+            "expression": "to_number('42')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-neg-zero",
+            "fn": "search",
+            "expression": "to_number('-0')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-float-str",
+            "fn": "search",
+            "expression": "to_number('1.5')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-exp-str",
+            "fn": "search",
+            "expression": "to_number('1e2')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-passthrough",
+            "fn": "search",
+            "expression": "to_number(`7.25`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-invalid-leading-zero",
+            "fn": "search",
+            "expression": "to_number('01')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-invalid-plus",
+            "fn": "search",
+            "expression": "to_number('+1')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-invalid-whitespace",
+            "fn": "search",
+            "expression": "to_number(' 1')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-invalid-hex",
+            "fn": "search",
+            "expression": "to_number('0x1A')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-invalid-overflow",
+            "fn": "search",
+            "expression": "to_number('1e10000')",
+            "data": {}
+        },
+        {
+            "id": "fn-to-number-non-string",
+            "fn": "search",
+            "expression": "to_number(`true`)",
+            "data": {}
+        },
+        {
+            "id": "fn-values-object",
+            "fn": "search",
+            "expression": "sort(values(obj))",
+            "data": {
+                "obj": {
+                    "a": "x",
+                    "b": "y"
+                }
+            }
+        },
+        {
+            "id": "fn-values-invalid-type",
+            "fn": "search",
+            "expression": "values('abc')",
+            "data": {}
+        },
+        {
+            "id": "fn-merge-objects",
+            "fn": "search",
+            "expression": "merge(`{\"a\": 1, \"b\": 2}`, `{\"b\": 3, \"c\": 4}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-merge-three",
+            "fn": "search",
+            "expression": "merge(`{\"a\": 1}`, `{\"b\": 2}`, `{\"a\": 9}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-merge-arity-error",
+            "fn": "search",
+            "expression": "merge()",
+            "data": {}
+        },
+        {
+            "id": "fn-merge-invalid-type",
+            "fn": "search",
+            "expression": "merge(`1`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-array-scalar",
+            "fn": "search",
+            "expression": "to_array(`5`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-array-array",
+            "fn": "search",
+            "expression": "to_array(`[1, 2]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-to-array-object",
+            "fn": "search",
+            "expression": "to_array(`{\"a\": 1}`)",
+            "data": {}
+        },
+        {
+            "id": "fn-map-field",
+            "fn": "search",
+            "expression": "map(&name, items)",
+            "data": {
+                "items": [
+                    {
+                        "name": "a"
+                    },
+                    {
+                        "name": "b"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fn-map-empty",
+            "fn": "search",
+            "expression": "map(&name, `[]`)",
+            "data": {}
+        },
+        {
+            "id": "fn-map-invalid-second-arg",
+            "fn": "search",
+            "expression": "map(&name, `null`)",
+            "data": {}
+        },
+        {
+            "id": "fn-unknown-error",
+            "fn": "search",
+            "expression": "no_such_fn(`1`)",
+            "data": {}
+        },
+        {
+            "id": "fn-arity-too-many",
+            "fn": "search",
+            "expression": "length('a', 'b')",
+            "data": {}
+        }
+    ]
+}

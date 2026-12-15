@@ -5,17 +5,18 @@ schema = 1
 [upstream]
 package = "mtdowling/jmespath.php"
 version = "2.11.0"
-commit = "eba15fffa2c76e272a41428548a0166d3075c35a"     # the full commit SHA of that release
+commit = "eba15fffa2c76e272a41428548a0166d3075c35a"
 license = "MIT"
 url = "https://github.com/jmespath/jmespath.php"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
 "mtdowling/jmespath.php" = "2.11.0"
+"symfony/polyfill-mbstring" = "v1.44.1"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +24,337 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 223
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# Entrypoints and runtimes
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of mtdowling/jmespath.php"
+id = "search.helper"
+upstream = "JmesPath\\search($expression, $data) / JmesPath\\Env::search($expression, $data)"
 status = "planned"
 core = true
+
+[[ability]]
+id = "runtime.ast"
+upstream = "JmesPath\\AstRuntime (parsed AST cache, bounded to 1024 entries by default)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "runtime.compiler"
+upstream = "JmesPath\\CompilerRuntime / TreeCompiler / JP_PHP_COMPILE / Env::createRuntime() / Env::cleanCompileDir()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "runtime.debug"
+upstream = "JmesPath\\DebugRuntime (tokens, AST, data, result and timing inspection)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "cli.jp"
+upstream = "bin/jp.php CLI executable"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# Lexer, parser, and expression language
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "lexer.tokenize"
+upstream = "JmesPath\\Lexer::tokenize($input)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "parser.parse"
+upstream = "JmesPath\\Parser::parse($expression) / JmesPath\\SyntaxErrorException"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.identifiers"
+upstream = "Identifiers, quoted identifiers with JSON escapes, subexpressions (.), current node (@)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.literals"
+upstream = "Raw string literals ('...'), JSON literals (`...`), legacy elided-quotes JSON literals"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.index"
+upstream = "Array indexing ([n], negative indices, out-of-bounds returning null)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.slice"
+upstream = "Array slicing ([start:stop:step], negative bounds/steps, zero-step error)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.projection.list"
+upstream = "List wildcard projections ([*]), nested projections, null omission"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.projection.object"
+upstream = "Object wildcard projections (*), null omission"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.flatten"
+upstream = "Flatten operator ([])"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.filter"
+upstream = "Filter projections ([?expr]) and comparators (==, !=, <, <=, >, >=)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.boolean"
+upstream = "Logical operators (||, &&, !) with short-circuit evaluation and JMESPath truthiness"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.pipe"
+upstream = "Pipe expressions (|) stopping projections"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.multiselect"
+upstream = "Multiselect list ([a, b]) and multiselect hash ({k: v})"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.expref"
+upstream = "Expression references (&expr) capturing lexical scope"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expr.let"
+upstream = "Lexical variable bindings (let $x = expr in body) and $var references (JEP-18)"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Built-in functions (FnDispatcher)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "fn.abs"
+upstream = "FnDispatcher: abs($number)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.avg"
+upstream = "FnDispatcher: avg($elements)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.ceil"
+upstream = "FnDispatcher: ceil($number)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.contains"
+upstream = "FnDispatcher: contains($subject, $search)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.ends_with"
+upstream = "FnDispatcher: ends_with($subject, $suffix)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.floor"
+upstream = "FnDispatcher: floor($number)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.not_null"
+upstream = "FnDispatcher: not_null($arg1, ...)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.join"
+upstream = "FnDispatcher: join($glue, $list)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.keys"
+upstream = "FnDispatcher: keys($obj)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.length"
+upstream = "FnDispatcher: length($subject)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.max"
+upstream = "FnDispatcher: max($collection)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.max_by"
+upstream = "FnDispatcher: max_by($elements, &expr)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.min"
+upstream = "FnDispatcher: min($collection)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.min_by"
+upstream = "FnDispatcher: min_by($elements, &expr)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.reverse"
+upstream = "FnDispatcher: reverse($argument)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.sum"
+upstream = "FnDispatcher: sum($list)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.sort"
+upstream = "FnDispatcher: sort($list)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.sort_by"
+upstream = "FnDispatcher: sort_by($elements, &expr)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.starts_with"
+upstream = "FnDispatcher: starts_with($subject, $prefix)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.type"
+upstream = "FnDispatcher: type($subject)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.to_string"
+upstream = "FnDispatcher: to_string($arg)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.to_number"
+upstream = "FnDispatcher: to_number($arg)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.values"
+upstream = "FnDispatcher: values($obj)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.merge"
+upstream = "FnDispatcher: merge($obj1, ...)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.to_array"
+upstream = "FnDispatcher: to_array($arg)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.map"
+upstream = "FnDispatcher: map(&expr, $elements)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "fn.custom_dispatcher"
+upstream = "Custom function dispatcher passed to AstRuntime / TreeInterpreter"
+status = "planned"
+core = false
+
+[[ability]]
+id = "fn.errors"
+upstream = "Unknown function, invalid arity, invalid argument type, and sequence type mismatch errors"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Utilities (Utils)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "utils.type_and_truthiness"
+upstream = "JmesPath\\Utils::type(), isTruthy(), isArray(), isObject()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "utils.equality"
+upstream = "JmesPath\\Utils::isEqual() JSON-semantic equality"
+status = "planned"
+core = true
+
+[[ability]]
+id = "utils.slice"
+upstream = "JmesPath\\Utils::slice() direct array and UTF-8 string slicing helper"
+status = "planned"
+core = false
+
+[[ability]]
+id = "utils.empty_container_distinction"
+upstream = "PHP associative-array conflation of empty [] and {} (isObject([]), isEqual([], {}), values([]), merge([], []))"
+status = "planned"
+core = false

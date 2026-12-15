@@ -1,0 +1,157 @@
+{
+    "group": "utils",
+    "cases": [
+        {
+            "id": "utils-type-string",
+            "fn": "type",
+            "value": "abc"
+        },
+        {
+            "id": "utils-type-number-int",
+            "fn": "type",
+            "value": 10
+        },
+        {
+            "id": "utils-type-number-float",
+            "fn": "type",
+            "value": 1.5
+        },
+        {
+            "id": "utils-type-boolean",
+            "fn": "type",
+            "value": false
+        },
+        {
+            "id": "utils-type-null",
+            "fn": "type",
+            "value": null
+        },
+        {
+            "id": "utils-type-array",
+            "fn": "type",
+            "value": [
+                1,
+                2
+            ]
+        },
+        {
+            "id": "utils-type-object",
+            "fn": "type",
+            "value": {
+                "a": 1
+            }
+        },
+        {
+            "id": "utils-truthy-zero",
+            "fn": "is_truthy",
+            "value": 0
+        },
+        {
+            "id": "utils-truthy-zero-float",
+            "fn": "is_truthy",
+            "value": 0.0
+        },
+        {
+            "id": "utils-truthy-zero-str",
+            "fn": "is_truthy",
+            "value": "0"
+        },
+        {
+            "id": "utils-truthy-empty-str",
+            "fn": "is_truthy",
+            "value": ""
+        },
+        {
+            "id": "utils-truthy-empty-array",
+            "fn": "is_truthy",
+            "value": []
+        },
+        {
+            "id": "utils-truthy-empty-object",
+            "fn": "is_truthy",
+            "value": {}
+        },
+        {
+            "id": "utils-truthy-false",
+            "fn": "is_truthy",
+            "value": false
+        },
+        {
+            "id": "utils-truthy-null",
+            "fn": "is_truthy",
+            "value": null
+        },
+        {
+            "id": "utils-equal-int-float",
+            "fn": "is_equal",
+            "a": 1,
+            "b": 1.0
+        },
+        {
+            "id": "utils-equal-object-key-order",
+            "fn": "is_equal",
+            "a": {
+                "a": 1,
+                "b": 2
+            },
+            "b": {
+                "b": 2,
+                "a": 1
+            }
+        },
+        {
+            "id": "utils-equal-string-vs-number",
+            "fn": "is_equal",
+            "a": "1",
+            "b": 1
+        },
+        {
+            "id": "utils-equal-zero-vs-null",
+            "fn": "is_equal",
+            "a": 0,
+            "b": null
+        },
+        {
+            "id": "utils-slice-array-reverse",
+            "fn": "slice",
+            "value": [
+                1,
+                2,
+                3
+            ],
+            "start": null,
+            "stop": null,
+            "step": -1
+        },
+        {
+            "id": "utils-slice-string-utf8",
+            "fn": "slice",
+            "value": "éabc",
+            "start": null,
+            "stop": null,
+            "step": -1
+        },
+        {
+            "id": "utils-slice-step-zero",
+            "fn": "slice",
+            "value": [
+                1,
+                2,
+                3
+            ],
+            "start": null,
+            "stop": null,
+            "step": 0
+        },
+        {
+            "id": "debug-runtime-sections",
+            "fn": "debug",
+            "expression": "foo.bar",
+            "data": {
+                "foo": {
+                    "bar": "baz"
+                }
+            }
+        }
+    ]
+}
