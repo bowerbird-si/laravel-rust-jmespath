@@ -5,7 +5,7 @@ Install `laravel-rust-jmespath` or its framework-free core crate, run your first
 ## Prerequisites
 
 - Rust toolchain matching the workspace MSRV (see the crate manifest).
-- For Laravel integration, an application using `laravel-rust` 0.3. If you only need the JMESPath engine without Laravel, depend on `laravel-rust-jmespath-core`.
+- For Laravel integration, an application using `laravel-rust` 0.4. If you only need the JMESPath engine without Laravel, depend on `laravel-rust-jmespath-core`.
 
 ## Installation
 
