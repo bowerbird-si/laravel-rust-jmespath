@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust.workspace = true
-laravel-rust-jmespath-core = { version = "0.2.0", path = "../laravel-rust-jmespath-core" }
+laravel-rust-jmespath-core = { version = "0.3.0", path = "../laravel-rust-jmespath-core" }
 serde_json.workspace = true
 thiserror.workspace = true
 

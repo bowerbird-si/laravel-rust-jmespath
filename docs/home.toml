@@ -1,6 +1,6 @@
 tagline = "Rust port of mtdowling/jmespath.php: JMESPath query parser and evaluator for JSON documents."
 lead = "Parses and evaluates JMESPath queries including projections, pipes, slices, filters, JEP-18 let bindings, and all 26 built-in functions with bounded resource limits for untrusted queries. Verified against 223 PHP-generated fixtures and 892 official compliance tests."
-install = "cargo add laravel-rust-jmespath@0.1"
+install = "cargo add laravel-rust-jmespath@0.3"
 
 [[feature]]
 title = "Full JMESPath and JEP-18 let bindings"
