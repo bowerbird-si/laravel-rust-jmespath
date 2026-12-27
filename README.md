@@ -13,7 +13,7 @@ that PHP itself generates and the 892-case official `jmespath/jmespath.test` com
 
 ```toml
 [dependencies]
-laravel-rust-jmespath = "0.3"
+laravel-rust-jmespath = "0.4"
 ```
 
 ```rust
@@ -74,7 +74,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-jmespath/blob/main/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-jmespath` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-jmespath` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 | `laravel-rust-jmespath-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
